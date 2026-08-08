@@ -1,0 +1,120 @@
+'use client';
+
+import React, { useState, useEffect, Suspense } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { useJSEngine } from '@/hooks/useJSEngine';
+import DynamicEditor from '@/components/editor/DynamicEditor';
+import ControlBar from '@/components/visualizer/ControlBar';
+import DocumentationPanel from '@/components/dashboard/DocumentationPanel';
+import VisualizerDrawer from '@/components/dashboard/VisualizerDrawer';
+import { motion, AnimatePresence } from 'framer-motion';
+
+const defaultCode = `// JS-Mastery Module
+function main() {
+  const x = 10;
+  const y = 20;
+  return add(x, y);
+}
+
+function add(a, b) {
+  return a + b;
+}
+
+main();`;
+
+function DashboardContent() {
+  const [code, setCode] = useState(defaultCode);
+  const [isEditorOpen, setIsEditorOpen] = useState(false);
+  const searchParams = useSearchParams();
+  const moduleParam = searchParams.get('module') || 'context';
+  
+  const { runCode, nextStep, reset, isRunning, callStack, memoryHeap, error } = useJSEngine();
+  
+  const logs = (useJSEngine as any)().logs || [];
+
+  // Reset editor state when switching modules
+  useEffect(() => {
+    setIsEditorOpen(false);
+  }, [moduleParam]);
+
+  const handleTryIt = (newCode: string) => {
+    setCode(newCode);
+    setIsEditorOpen(true);
+  };
+
+  return (
+    <div className="flex flex-col h-full bg-white dark:bg-[#000000]">
+      {/* Top Header Shell */}
+      <header className="h-14 flex items-center justify-between px-6 border-b border-neutral-200 dark:border-[#222222] shrink-0 bg-neutral-50 dark:bg-[#0a0a0a]">
+        <div>
+          <h2 className="text-xs font-semibold tracking-widest uppercase text-neutral-500">
+            Active Lesson: <span className="text-neutral-900 dark:text-white ml-2 capitalize">{moduleParam.replace('-', ' ')}</span>
+          </h2>
+        </div>
+        
+        {/* Only show controls if editor is open */}
+        {isEditorOpen && (
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+            <ControlBar 
+              isRunning={isRunning} 
+              onRun={() => runCode(code)} 
+              onStep={nextStep} 
+              onReset={reset} 
+            />
+          </motion.div>
+        )}
+      </header>
+
+      {/* Workspace Split */}
+      <main className="flex-1 flex min-h-0 relative overflow-hidden">
+        
+        {/* Left: Documentation Panel */}
+        <div className={`h-full overflow-hidden shrink-0 transition-all duration-500 ease-in-out ${isEditorOpen ? 'w-1/2 border-r border-neutral-200 dark:border-[#222222]' : 'w-full'}`}>
+           <DocumentationPanel onTryIt={handleTryIt} />
+        </div>
+
+        {/* Right: Code Editor & Advanced Drawer */}
+        <AnimatePresence initial={false}>
+          {isEditorOpen && (
+            <motion.div 
+              initial={{ x: '100%', width: '50%' }}
+              animate={{ x: 0, width: '50%' }}
+              exit={{ x: '100%', width: '50%' }}
+              transition={{ type: "spring", bounce: 0, duration: 0.5 }}
+              className="absolute right-0 h-full flex flex-col bg-white dark:bg-[#000000] border-l border-neutral-200 dark:border-[#222222]"
+            >
+              
+              {/* Close Button */}
+              <button 
+                onClick={() => setIsEditorOpen(false)}
+                className="absolute top-2 right-4 z-50 p-2 bg-neutral-100 dark:bg-[#111111] hover:bg-neutral-200 dark:hover:bg-[#222222] rounded-md transition-colors"
+                title="Close Editor"
+              >
+                <svg className="w-4 h-4 text-neutral-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
+              </button>
+
+              <div className="flex-1 relative pt-12 p-4">
+                <DynamicEditor value={code} onChange={(val) => setCode(val || '')} />
+              </div>
+
+              <VisualizerDrawer 
+                callStack={callStack} 
+                memoryHeap={memoryHeap} 
+                logs={logs} 
+                error={error} 
+              />
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </main>
+    </div>
+  );
+}
+
+export default function DashboardPage() {
+  return (
+    <Suspense fallback={<div className="flex-1 flex items-center justify-center text-neutral-900 dark:text-white h-full">Loading Workspace...</div>}>
+      <DashboardContent />
+    </Suspense>
+  );
+}
