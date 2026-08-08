@@ -4,9 +4,9 @@ import Sidebar, { SystemIcon } from '@/components/dashboard/Sidebar';
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex h-screen overflow-hidden bg-white dark:bg-[#000000] text-neutral-900 dark:text-white transition-colors duration-300">
+    <div className="flex flex-col md:flex-row h-[100dvh] overflow-hidden bg-white dark:bg-[#000000] text-neutral-900 dark:text-white transition-colors duration-300">
       {/* Sidebar - Vercel Style */}
-      <Suspense fallback={<div className="w-64 bg-white dark:bg-[#000000] border-r border-neutral-200 dark:border-[#111111]" />}>
+      <Suspense fallback={<div className="w-full md:w-64 bg-white dark:bg-[#000000] border-b md:border-r border-neutral-200 dark:border-[#111111]" />}>
         <Sidebar />
       </Suspense>
 
