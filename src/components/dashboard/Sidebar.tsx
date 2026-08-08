@@ -1,12 +1,19 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 
-const curriculum = [
+export const SystemIcon = ({ className = "w-4 h-4" }: { className?: string }) => (
+  <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className={className}>
+    <rect width="24" height="24" rx="6" className="fill-black dark:fill-white" />
+    <path d="M14.5 16.5C13.5 17.5 12 18 10 18C8 18 6.5 17.5 5.5 16.5L6.5 15C7.5 16 8.5 16.5 10 16.5C11.5 16.5 12.5 16 12.5 15C12.5 14 11.5 13.5 9.5 13C7.5 12.5 5.5 11.5 5.5 9C5.5 6.5 7.5 5 10 5C12 5 13.5 5.5 14.5 6.5L13.5 8C12.5 7 11.5 6.5 10 6.5C8.5 6.5 7.5 7 7.5 8C7.5 9 8.5 9.5 10.5 10C12.5 10.5 14.5 11.5 14.5 14C14.5 16.5 13.5 18 11.5 18C9.5 18 7.5 17 6.5 15.5L7.5 14Z" className="fill-white dark:fill-black" />
+  </svg>
+);
+
+const modules = [
   {
-    section: 'JS Engine Basics',
+    group: 'Basics',
     items: [
       { id: 'context', title: 'Execution Context' },
       { id: 'hoisting', title: 'Hoisting' },
