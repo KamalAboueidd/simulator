@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { Suspense } from 'react';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import Sidebar, { SystemIcon } from '@/components/dashboard/Sidebar';
 
@@ -6,7 +6,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   return (
     <div className="flex h-screen overflow-hidden bg-white dark:bg-[#000000] text-neutral-900 dark:text-white transition-colors duration-300">
       {/* Sidebar - Vercel Style */}
-      <Sidebar />
+      <Suspense fallback={<div className="w-64 bg-white dark:bg-[#000000] border-r border-neutral-200 dark:border-[#111111]" />}>
+        <Sidebar />
+      </Suspense>
 
       {/* Main Workspace Area */}
       <div className="flex-1 flex flex-col min-w-0">
