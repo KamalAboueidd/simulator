@@ -43,7 +43,7 @@ function DashboardContent() {
   };
 
   return (
-    <div className="flex flex-col h-full bg-white dark:bg-[#000000]">
+    <div className="flex-1 min-h-0 flex flex-col w-full bg-white dark:bg-[#000000]">
       {/* Top Header Shell */}
       <header className="h-14 flex items-center justify-between px-6 border-b border-neutral-200 dark:border-[#222222] shrink-0 bg-neutral-50 dark:bg-[#0a0a0a]">
         <div>
@@ -69,7 +69,7 @@ function DashboardContent() {
       <main className="flex-1 flex min-h-0 relative overflow-hidden">
         
         {/* Left: Documentation Panel */}
-        <div className={`h-full overflow-hidden shrink-0 transition-all duration-500 ease-in-out ${isEditorOpen ? 'w-full md:w-1/2 border-r border-neutral-200 dark:border-[#222222]' : 'w-full'}`}>
+        <div className={`flex-1 flex flex-col min-h-0 min-w-0 transition-all duration-500 ease-in-out ${isEditorOpen ? 'hidden md:flex md:w-1/2 border-r border-neutral-200 dark:border-[#222222]' : 'w-full'}`}>
            <DocumentationPanel onTryIt={handleTryIt} />
         </div>
 
@@ -113,7 +113,7 @@ function DashboardContent() {
 
 export default function DashboardPage() {
   return (
-    <Suspense fallback={<div className="flex-1 flex items-center justify-center text-neutral-900 dark:text-white h-full">Loading Workspace...</div>}>
+    <Suspense fallback={<div className="flex-1 flex items-center justify-center text-neutral-900 dark:text-white min-h-0">Loading Workspace...</div>}>
       <DashboardContent />
     </Suspense>
   );

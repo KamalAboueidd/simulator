@@ -55,7 +55,7 @@ export default function DocumentationPanel({ onTryIt }: { onTryIt: (code: string
   const data = contentMap[moduleId as keyof typeof contentMap] || contentMap['garbage-collector'];
 
   return (
-    <article className="flex flex-col h-full bg-white dark:bg-[#000000] border-r border-neutral-200 dark:border-[#111111] overflow-y-auto w-full">
+    <article className="flex-1 min-h-0 flex flex-col bg-white dark:bg-[#000000] border-r border-neutral-200 dark:border-[#111111] overflow-y-auto w-full">
       <div className="p-8 lg:px-16 lg:py-24 max-w-[800px] mx-auto w-full pb-32">
         
         <h1 className="text-[32px] font-bold tracking-tight mb-10 text-neutral-900 dark:text-[#eaeaea]">
