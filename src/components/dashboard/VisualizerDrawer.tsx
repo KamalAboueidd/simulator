@@ -16,6 +16,7 @@ interface VisualizerDrawerProps {
 
 export default function VisualizerDrawer({ callStack, memoryHeap, logs, error }: VisualizerDrawerProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState<'stack' | 'memory' | 'console'>('console');
 
   return (
     <div className="border-t border-neutral-200 dark:border-[#222222] bg-white dark:bg-[#0a0a0a] flex flex-col shrink-0">
@@ -49,15 +50,25 @@ export default function VisualizerDrawer({ callStack, memoryHeap, logs, error }:
             transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
             className="overflow-hidden border-t border-neutral-200 dark:border-[#222222]"
           >
-            <div className="p-4 h-full grid grid-cols-1 lg:grid-cols-3 gap-4 bg-neutral-50 dark:bg-[#000000]">
-              <div className="col-span-1 min-h-0 h-full">
-                <CallStackVisualizer callStack={callStack} />
+            <div className="flex flex-col h-full bg-neutral-50 dark:bg-[#000000]">
+              {/* Mobile Tabs */}
+              <div className="flex lg:hidden border-b border-neutral-200 dark:border-[#222222]">
+                <button onClick={() => setActiveTab('stack')} className={`flex-1 py-2.5 text-[11px] font-semibold uppercase tracking-widest transition-colors ${activeTab === 'stack' ? 'border-b-2 border-emerald-500 text-neutral-900 dark:text-white bg-neutral-100 dark:bg-[#111111]' : 'text-neutral-500 border-b-2 border-transparent hover:bg-neutral-100 dark:hover:bg-[#111111]'}`}>Stack</button>
+                <button onClick={() => setActiveTab('memory')} className={`flex-1 py-2.5 text-[11px] font-semibold uppercase tracking-widest transition-colors ${activeTab === 'memory' ? 'border-b-2 border-emerald-500 text-neutral-900 dark:text-white bg-neutral-100 dark:bg-[#111111]' : 'text-neutral-500 border-b-2 border-transparent hover:bg-neutral-100 dark:hover:bg-[#111111]'}`}>Memory</button>
+                <button onClick={() => setActiveTab('console')} className={`flex-1 py-2.5 text-[11px] font-semibold uppercase tracking-widest transition-colors ${activeTab === 'console' ? 'border-b-2 border-emerald-500 text-neutral-900 dark:text-white bg-neutral-100 dark:bg-[#111111]' : 'text-neutral-500 border-b-2 border-transparent hover:bg-neutral-100 dark:hover:bg-[#111111]'}`}>Console</button>
               </div>
-              <div className="col-span-1 min-h-0 h-full">
-                <MemoryHeapVisualizer memoryHeap={memoryHeap} />
-              </div>
-              <div className="col-span-1 min-h-0 h-full">
-                <ConsoleOutput logs={logs} error={error} />
+
+              {/* Grid for desktop, Tabs for mobile */}
+              <div className="flex-1 p-4 grid grid-cols-1 lg:grid-cols-3 gap-4 min-h-0 h-full">
+                <div className={`col-span-1 min-h-0 h-full ${activeTab !== 'stack' ? 'hidden lg:block' : ''}`}>
+                  <CallStackVisualizer callStack={callStack} />
+                </div>
+                <div className={`col-span-1 min-h-0 h-full ${activeTab !== 'memory' ? 'hidden lg:block' : ''}`}>
+                  <MemoryHeapVisualizer memoryHeap={memoryHeap} />
+                </div>
+                <div className={`col-span-1 min-h-0 h-full ${activeTab !== 'console' ? 'hidden lg:block' : ''}`}>
+                  <ConsoleOutput logs={logs} error={error} />
+                </div>
               </div>
             </div>
           </motion.div>

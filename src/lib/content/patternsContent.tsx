@@ -142,4 +142,54 @@ export const getPatternsContent = ({ CodeExample, InlineCode, InfoAlert, onTryIt
       </div>
     ),
   },
+  'this-keyword': {
+    title: 'The "this" Keyword',
+    content: (
+      <div className="space-y-6">
+        <h2 className="text-2xl font-bold mt-8 mb-4 text-neutral-900 dark:text-[#eaeaea]">What is "this"?</h2>
+        <p className="text-[15px] leading-[28px] text-neutral-600 dark:text-[#a1a1a1]">
+          In JavaScript, the <InlineCode>this</InlineCode> keyword refers to an object. Which object depends on <em>how</em> <InlineCode>this</InlineCode> is being invoked (used or called).
+        </p>
+
+        <ul className="list-disc pl-5 space-y-2 text-[15px] text-neutral-600 dark:text-[#a1a1a1] marker:text-neutral-400">
+          <li>In an object method, <InlineCode>this</InlineCode> refers to the <strong>object</strong>.</li>
+          <li>Alone, or in a regular function, <InlineCode>this</InlineCode> refers to the <strong>global object</strong> (<InlineCode>window</InlineCode>).</li>
+          <li>In strict mode, <InlineCode>this</InlineCode> in a function is <InlineCode>undefined</InlineCode>.</li>
+          <li>In an event, <InlineCode>this</InlineCode> refers to the <strong>element</strong> that received the event.</li>
+        </ul>
+
+        <h3 className="text-xl font-semibold mt-12 mb-4 text-neutral-900 dark:text-[#eaeaea]">Arrow Functions</h3>
+        <p className="text-[15px] leading-[28px] text-neutral-600 dark:text-[#a1a1a1]">
+          Arrow functions do <strong>not</strong> have their own <InlineCode>this</InlineCode>. They inherit it from the parent scope (Lexical Scoping). This makes them perfect for callbacks inside methods.
+        </p>
+
+        <CodeExample 
+          title="Binding this"
+          code={`const person = {\n  name: "Kamal",\n  greet: function() {\n    console.log("Normal:", this.name);\n    \n    // Arrow function inherits 'this' from greet()\n    const arrow = () => console.log("Arrow:", this.name);\n    arrow();\n  }\n};\n\nperson.greet();`}
+          onTryIt={onTryIt}
+        />
+        
+        <InfoAlert>
+          You can explicitly bind <InlineCode>this</InlineCode> using <InlineCode>call()</InlineCode>, <InlineCode>apply()</InlineCode>, or <InlineCode>bind()</InlineCode>.
+        </InfoAlert>
+      </div>
+    ),
+  },
+  'getters-setters': {
+    title: 'Getters & Setters',
+    content: (
+      <div className="space-y-6">
+        <h2 className="text-2xl font-bold mt-8 mb-4 text-neutral-900 dark:text-[#eaeaea]">Controlling Property Access</h2>
+        <p className="text-[15px] leading-[28px] text-neutral-600 dark:text-[#a1a1a1]">
+          JavaScript allows you to define <strong>getters</strong> and <strong>setters</strong> on objects. They act like regular properties but are actually functions under the hood. This gives you exact control over how properties are read and written.
+        </p>
+
+        <CodeExample 
+          title="Using get and set"
+          code={`const user = {\n  firstName: "John",\n  lastName: "Doe",\n  \n  get fullName() {\n    return \`\${this.firstName} \${this.lastName}\`;\n  },\n  \n  set fullName(value) {\n    const parts = value.split(" ");\n    this.firstName = parts[0];\n    this.lastName = parts[1];\n  }\n};\n\nconsole.log(user.fullName); // "John Doe"\nuser.fullName = "Alice Smith";\nconsole.log(user.firstName); // "Alice"`}
+          onTryIt={onTryIt}
+        />
+      </div>
+    ),
+  }
 });

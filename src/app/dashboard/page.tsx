@@ -46,7 +46,7 @@ function DashboardContent() {
     <div className="flex-1 min-h-0 flex flex-col w-full bg-white dark:bg-[#000000]">
       {/* Top Header Shell */}
       <header className="h-14 flex items-center justify-between px-6 border-b border-neutral-200 dark:border-[#222222] shrink-0 bg-neutral-50 dark:bg-[#0a0a0a]">
-        <div>
+        <div className={isEditorOpen ? 'hidden md:block' : 'block'}>
           <h2 className="text-xs font-semibold tracking-widest uppercase text-neutral-500">
             Active Lesson: <span className="text-neutral-900 dark:text-white ml-2 capitalize">{moduleParam.replace('-', ' ')}</span>
           </h2>

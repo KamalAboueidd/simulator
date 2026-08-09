@@ -19,6 +19,7 @@ const modules = [
       { id: 'single-thread', title: 'Single Thread' },
       { id: 'callstack', title: 'Call Stack' },
       { id: 'garbage-collector', title: 'Garbage Collector' },
+      { id: 'type-coercion', title: 'Type Coercion & Equality' },
     ]
   },
   {
@@ -26,7 +27,9 @@ const modules = [
     items: [
       { id: 'execution-context', title: 'Execution Context' },
       { id: 'lexical-env', title: 'Lexical Environment' },
+      { id: 'variables', title: 'Variables & Scope' },
       { id: 'hoisting', title: 'Hoisting' },
+      { id: 'closures', title: 'Closures' },
       { id: 'function-invocation', title: 'Function Invocation' },
     ]
   },
@@ -44,6 +47,8 @@ const modules = [
       { id: 'prototypes', title: 'Prototypes' },
       { id: 'proxy-reflect', title: 'Proxy & Reflect API' },
       { id: 'generators', title: 'Generators & Iterators' },
+      { id: 'this-keyword', title: 'The "this" Keyword' },
+      { id: 'getters-setters', title: 'Getters & Setters' },
       { id: 'currying', title: 'Currying & Partial App' },
       { id: 'event-propagation', title: 'Event Propagation' },
       { id: 'debouncing', title: 'Debounce & Throttle' },

@@ -150,4 +150,31 @@ export const getEngineContent = ({ CodeExample, InlineCode, InfoAlert, onTryIt, 
       </div>
     ),
   },
+  'type-coercion': {
+    title: 'Type Coercion & Equality',
+    content: (
+      <div className="space-y-6">
+        <h2 className="text-2xl font-bold mt-8 mb-4 text-neutral-900 dark:text-[#eaeaea]">What is Type Coercion?</h2>
+        <p className="text-[15px] leading-[28px] text-neutral-600 dark:text-[#a1a1a1]">
+          Type coercion is the automatic or implicit conversion of values from one data type to another (such as strings to numbers). JavaScript is a weakly typed language, so it will often try to convert types for you when operations involve mismatched types.
+        </p>
+
+        <h3 className="text-xl font-semibold mt-12 mb-4 text-neutral-900 dark:text-[#eaeaea]">Strict vs Loose Equality (== vs ===)</h3>
+        <ul className="list-disc pl-5 space-y-2 text-[15px] text-neutral-600 dark:text-[#a1a1a1] marker:text-neutral-400">
+          <li><InlineCode>==</InlineCode> (Loose Equality): Compares values after attempting to coerce them to the same type.</li>
+          <li><InlineCode>===</InlineCode> (Strict Equality): Compares values <strong>without</strong> coercing them. Both value and type must match.</li>
+        </ul>
+
+        <CodeExample 
+          title="Coercion Gotchas"
+          code={`console.log(1 == "1");    // true (string "1" is coerced to number 1)\nconsole.log(1 === "1");   // false (different types)\n\nconsole.log(0 == false);  // true\nconsole.log("" == false); // true\n\n// The "+" operator favors strings, while "-" favors numbers\nconsole.log("5" + 2); // "52"\nconsole.log("5" - 2); // 3`}
+          onTryIt={onTryIt}
+        />
+        
+        <InfoAlert>
+          <strong>Best Practice:</strong> Always use strict equality (<InlineCode>===</InlineCode> and <InlineCode>!==</InlineCode>) to avoid unpredictable bugs caused by implicit coercion.
+        </InfoAlert>
+      </div>
+    ),
+  }
 });

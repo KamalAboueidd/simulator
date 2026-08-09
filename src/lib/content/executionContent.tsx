@@ -117,4 +117,57 @@ export const getExecutionContent = ({ CodeExample, InlineCode, InfoAlert, onTryI
       </div>
     ),
   },
+  'variables': {
+    title: 'Variables & Scope (let, const, var)',
+    content: (
+      <div className="space-y-6">
+        <h2 className="text-2xl font-bold mt-8 mb-4 text-neutral-900 dark:text-[#eaeaea]">Variable Declarations</h2>
+        <p className="text-[15px] leading-[28px] text-neutral-600 dark:text-[#a1a1a1]">
+          Before ES6, JavaScript only had function scope and global scope, managed by the <InlineCode>var</InlineCode> keyword. ES6 introduced <InlineCode>let</InlineCode> and <InlineCode>const</InlineCode> which provide <strong>Block Scope</strong>, leading to cleaner and more predictable code.
+        </p>
+
+        <h3 className="text-xl font-semibold mt-12 mb-4 text-neutral-900 dark:text-[#eaeaea]">1. var (Function Scope)</h3>
+        <p className="text-[15px] leading-[28px] text-neutral-600 dark:text-[#a1a1a1]">
+          Variables declared with <InlineCode>var</InlineCode> are scoped to the function they are declared in. If they are declared outside a function, they are globally scoped and attach themselves to the global <InlineCode>window</InlineCode> object. They can also be re-declared without error.
+        </p>
+
+        <h3 className="text-xl font-semibold mt-12 mb-4 text-neutral-900 dark:text-[#eaeaea]">2. let & const (Block Scope)</h3>
+        <p className="text-[15px] leading-[28px] text-neutral-600 dark:text-[#a1a1a1]">
+          <InlineCode>let</InlineCode> and <InlineCode>const</InlineCode> are scoped to the nearest enclosing block (e.g., inside an <InlineCode>if</InlineCode> statement or a <InlineCode>for</InlineCode> loop). They cannot be re-declared in the same scope. The only difference is that <InlineCode>const</InlineCode> cannot be reassigned (but if it holds an object, its properties can still be mutated).
+        </p>
+
+        <CodeExample 
+          title="Block Scope vs Function Scope"
+          code={`function testScope() {\n  if (true) {\n    var functionScoped = "I leak out!";\n    let blockScoped = "I am trapped!";\n  }\n  console.log(functionScoped); // "I leak out!"\n  // console.log(blockScoped); // ReferenceError\n}\n\ntestScope();`}
+          onTryIt={onTryIt}
+        />
+      </div>
+    ),
+  },
+  'closures': {
+    title: 'Closures',
+    content: (
+      <div className="space-y-6">
+        <h2 className="text-2xl font-bold mt-8 mb-4 text-neutral-900 dark:text-[#eaeaea]">What is a Closure?</h2>
+        <p className="text-[15px] leading-[28px] text-neutral-600 dark:text-[#a1a1a1]">
+          A <strong>closure</strong> is a feature where an inner function has access to the outer (enclosing) function's variables—a scope chain. The closure has three scope chains: it has access to its own scope, it has access to the outer function's variables, and it has access to the global variables.
+        </p>
+
+        <h2 className="text-2xl font-bold mt-12 mb-4 text-neutral-900 dark:text-[#eaeaea]">The Magic of Lexical Scoping</h2>
+        <p className="text-[15px] leading-[28px] text-neutral-600 dark:text-[#a1a1a1]">
+          Even after the outer function has returned and its Execution Context has been popped off the Call Stack, the inner function still maintains a reference to the outer function's Lexical Environment! This is what allows patterns like Data Privacy.
+        </p>
+
+        <CodeExample 
+          title="Data Privacy with Closures"
+          code={`function createCounter() {\n  let count = 0; // Private variable\n  \n  return {\n    increment: function() {\n      count++;\n      return count;\n    },\n    decrement: function() {\n      count--;\n      return count;\n    }\n  };\n}\n\nconst counter = createCounter();\nconsole.log(counter.increment()); // 1\nconsole.log(counter.increment()); // 2\nconsole.log(counter.count);       // undefined (cannot access directly!)`}
+          onTryIt={onTryIt}
+        />
+        
+        <InfoAlert>
+          Closures can cause memory leaks if not handled properly, because the garbage collector cannot clean up the outer function's variables as long as the inner function is still referencing them.
+        </InfoAlert>
+      </div>
+    ),
+  }
 });
