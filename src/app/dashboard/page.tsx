@@ -69,7 +69,7 @@ function DashboardContent() {
       <main className="flex-1 flex min-h-0 relative overflow-hidden">
         
         {/* Left: Documentation Panel */}
-        <div className={`h-full overflow-hidden shrink-0 transition-all duration-500 ease-in-out ${isEditorOpen ? 'w-1/2 border-r border-neutral-200 dark:border-[#222222]' : 'w-full'}`}>
+        <div className={`h-full overflow-hidden shrink-0 transition-all duration-500 ease-in-out ${isEditorOpen ? 'w-full md:w-1/2 border-r border-neutral-200 dark:border-[#222222]' : 'w-full'}`}>
            <DocumentationPanel onTryIt={handleTryIt} />
         </div>
 
@@ -77,11 +77,11 @@ function DashboardContent() {
         <AnimatePresence initial={false}>
           {isEditorOpen && (
             <motion.div 
-              initial={{ x: '100%', width: '50%' }}
-              animate={{ x: 0, width: '50%' }}
-              exit={{ x: '100%', width: '50%' }}
+              initial={{ x: '100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '100%' }}
               transition={{ type: "spring", bounce: 0, duration: 0.5 }}
-              className="absolute right-0 h-full flex flex-col bg-white dark:bg-[#000000] border-l border-neutral-200 dark:border-[#222222]"
+              className="absolute right-0 h-full w-full md:w-1/2 flex flex-col bg-white dark:bg-[#000000] border-l border-neutral-200 dark:border-[#222222] z-40"
             >
               
               {/* Close Button */}

@@ -13,24 +13,57 @@ export const SystemIcon = ({ className = "w-4 h-4" }: { className?: string }) =>
 
 const modules = [
   {
-    group: 'Basics',
+    group: 'Engine & Memory',
     items: [
-      { id: 'context', title: 'Execution Context' },
-      { id: 'hoisting', title: 'Hoisting' },
+      { id: 'engine', title: 'How JS works in Engine' },
+      { id: 'single-thread', title: 'Single Thread' },
+      { id: 'callstack', title: 'Call Stack' },
+      { id: 'garbage-collector', title: 'Garbage Collector' },
     ]
   },
   {
-    group: 'Advanced',
+    group: 'Execution & Scope',
     items: [
-      { id: 'callstack', title: 'The Call Stack' },
-      { id: 'closures', title: 'Closures' },
+      { id: 'execution-context', title: 'Execution Context' },
+      { id: 'lexical-env', title: 'Lexical Environment' },
+      { id: 'hoisting', title: 'Hoisting' },
+      { id: 'function-invocation', title: 'Function Invocation' },
+    ]
+  },
+  {
+    group: 'Asynchronous JS',
+    items: [
+      { id: 'callbacks', title: 'Callbacks' },
+      { id: 'promises', title: 'Promises & Async/Await' },
+      { id: 'web-workers', title: 'Web Workers' },
+    ]
+  },
+  {
+    group: 'Advanced Patterns',
+    items: [
+      { id: 'prototypes', title: 'Prototypes' },
+      { id: 'proxy-reflect', title: 'Proxy & Reflect API' },
+      { id: 'generators', title: 'Generators & Iterators' },
+      { id: 'currying', title: 'Currying & Partial App' },
+      { id: 'event-propagation', title: 'Event Propagation' },
+      { id: 'debouncing', title: 'Debounce & Throttle' },
+    ]
+  },
+  {
+    group: 'Data & APIs',
+    items: [
+      { id: 'map', title: 'Map' },
+      { id: 'set', title: 'Set' },
+      { id: 'weakmap', title: 'WeakMap' },
+      { id: 'weakset', title: 'WeakSet' },
+      { id: 'modules', title: 'Modules (ESM vs CJS)' },
     ]
   }
 ];
 
 export default function Sidebar() {
   const searchParams = useSearchParams();
-  const activeModule = searchParams.get('module') || 'context';
+  const activeModule = searchParams.get('module') || 'garbage-collector';
   const [isOpen, setIsOpen] = useState(false);
 
   return (
@@ -54,7 +87,7 @@ export default function Sidebar() {
         </button>
       </div>
       
-      <nav className={`${isOpen ? 'flex' : 'hidden'} md:flex flex-col flex-1 overflow-y-auto px-3 py-6 space-y-8 absolute md:relative top-14 md:top-0 left-0 w-full md:w-auto h-[calc(100dvh-56px)] md:h-auto bg-white dark:bg-[#000000] border-b md:border-b-0 border-neutral-200 dark:border-[#111111]`}>
+      <nav className={`${isOpen ? 'flex' : 'hidden'} md:flex flex-col flex-1 overflow-y-auto px-3 py-6 space-y-8 fixed md:relative top-14 md:top-0 left-0 w-full md:w-auto h-[calc(100dvh-56px)] md:h-auto bg-white/95 dark:bg-[#000000]/95 backdrop-blur-md md:bg-white md:dark:bg-[#000000] border-r border-neutral-200 dark:border-[#111111] z-[60]`}>
         {modules.map((group) => (
           <div key={group.group}>
             <h3 className="px-3 text-[11px] font-semibold tracking-widest uppercase text-neutral-400 dark:text-[#666666] mb-3">
