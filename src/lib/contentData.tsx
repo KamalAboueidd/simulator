@@ -4,6 +4,7 @@ import { getExecutionContent } from './content/executionContent';
 import { getAsyncContent } from './content/asyncContent';
 import { getPatternsContent } from './content/patternsContent';
 import { getDataStructuresContent } from './content/dataStructuresContent';
+import { getInterviewContent } from './content/interviewContent';
 
 export const getContentMap = (args: Omit<ContentGeneratorArgs, 'imgBase'>) => {
   const fullArgs: ContentGeneratorArgs = {
@@ -17,5 +18,6 @@ export const getContentMap = (args: Omit<ContentGeneratorArgs, 'imgBase'>) => {
     ...getAsyncContent(fullArgs),
     ...getPatternsContent(fullArgs),
     ...getDataStructuresContent(fullArgs),
+    ...getInterviewContent(fullArgs),
   };
 };

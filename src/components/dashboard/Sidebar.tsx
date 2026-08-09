@@ -63,6 +63,14 @@ const modules = [
       { id: 'weakset', title: 'WeakSet' },
       { id: 'modules', title: 'Modules (ESM vs CJS)' },
     ]
+  },
+  {
+    group: 'Interview Preparation',
+    items: [
+      { id: 'interview-scope', title: 'Scope & TDZ Puzzles' },
+      { id: 'interview-closures', title: 'Closures & Memory Leaks' },
+      { id: 'interview-async', title: 'Event Loop & Async Traps' },
+    ]
   }
 ];
 
@@ -93,6 +101,19 @@ export default function Sidebar() {
       </div>
       
       <nav className={`${isOpen ? 'flex' : 'hidden'} md:flex flex-col flex-1 overflow-y-auto px-3 py-6 space-y-8 fixed md:relative top-14 md:top-0 left-0 w-full md:w-auto h-[calc(100dvh-56px)] md:h-auto bg-white/95 dark:bg-[#000000]/95 backdrop-blur-md md:bg-white md:dark:bg-[#000000] border-r border-neutral-200 dark:border-[#111111] z-[60]`}>
+        
+        {/* Playground Link */}
+        <div className="mb-2">
+          <Link 
+            href="/dashboard/playground"
+            onClick={() => setIsOpen(false)}
+            className="flex items-center gap-2 px-3 py-2 text-[13px] font-semibold rounded-md bg-emerald-50 text-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/30 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 transition-colors"
+          >
+            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            Open JS Playground
+          </Link>
+        </div>
+
         {modules.map((group) => (
           <div key={group.group}>
             <h3 className="px-3 text-[11px] font-semibold tracking-widest uppercase text-neutral-400 dark:text-[#666666] mb-3">
