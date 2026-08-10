@@ -93,7 +93,7 @@ export class Interpreter {
         if (node.callee.type === 'MemberExpression' && 
             node.callee.object.name === 'console' && 
             node.callee.property.name === 'log') {
-          const args = [];
+          const args: any[] = [];
           for (const arg of node.arguments) {
             args.push(yield* this.evaluate(arg));
           }
@@ -102,7 +102,7 @@ export class Interpreter {
         }
 
         const callee = yield* this.evaluate(node.callee);
-        const args = [];
+        const args: any[] = [];
         for (const arg of node.arguments) {
           args.push(yield* this.evaluate(arg));
         }
