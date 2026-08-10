@@ -4,10 +4,9 @@ import React from 'react';
 import dynamic from 'next/dynamic';
 import { useJSEngine } from '@/hooks/useJSEngine';
 import VisualizerDrawer from '@/components/dashboard/VisualizerDrawer';
-import ControlBar from '@/components/dashboard/ControlBar';
-import { motion } from 'framer-motion';
+import ControlBar from '@/components/visualizer/ControlBar';
 
-const DynamicEditor = dynamic(() => import('@/components/dashboard/Editor'), {
+const DynamicEditor = dynamic(() => import('@/components/editor/CodeEditor'), {
   ssr: false,
   loading: () => (
     <div className="flex-1 w-full flex items-center justify-center bg-white dark:bg-[#000000]">
@@ -54,19 +53,22 @@ export default function PlaygroundPage() {
         />
       </header>
 
-      {/* Main Editor Area */}
-      <main className="flex-1 flex flex-col min-h-0 relative">
-        <div className="flex-1 w-full min-h-0 relative">
-          <DynamicEditor code={code} onChange={setCode} />
+      {/* Main Area */}
+      <main className="flex-1 flex flex-col lg:flex-row min-h-0 relative">
+        {/* Left: Editor */}
+        <div className="flex-1 lg:w-1/2 flex flex-col min-h-0 relative border-b lg:border-b-0 lg:border-r border-neutral-200 dark:border-[#222222]">
+          <DynamicEditor value={code} onChange={(val) => setCode(val || '')} />
         </div>
         
-        {/* Visualizer Drawer */}
-        <VisualizerDrawer 
-          callStack={callStack}
-          memoryHeap={memoryHeap}
-          logs={logs}
-          error={error}
-        />
+        {/* Right: Visualizer Panel */}
+        <div className="flex-1 lg:w-1/2 flex flex-col min-h-0 relative bg-white dark:bg-[#000000]">
+          <VisualizerDrawer 
+            callStack={callStack}
+            memoryHeap={memoryHeap}
+            logs={logs}
+            error={error}
+          />
+        </div>
       </main>
     </div>
   );

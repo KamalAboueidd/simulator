@@ -52,5 +52,6 @@ export interface EngineState {
   currentLine: number | null;
   isRunning: boolean;
   error: string | null;
+  logs: string[];
   lastSnapshot?: MemoryHeapSnapshot;
 }

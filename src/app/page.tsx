@@ -126,7 +126,7 @@ export default function LandingPage() {
             className="pt-6"
           >
             <Link 
-              href="/dashboard"
+              href="/learn"
               className="group relative inline-flex items-center justify-center px-7 py-3 bg-[#000000] border border-[#333333] hover:border-[#888888] text-white font-medium text-sm rounded-full transition-colors duration-200"
             >
               <span className="flex items-center gap-2">

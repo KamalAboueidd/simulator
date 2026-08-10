@@ -28,9 +28,7 @@ function DashboardContent() {
   const searchParams = useSearchParams();
   const moduleParam = searchParams.get('module') || 'context';
   
-  const { runCode, nextStep, reset, isRunning, callStack, memoryHeap, error } = useJSEngine();
-  
-  const logs = (useJSEngine as any)().logs || [];
+  const { runCode, nextStep, reset, isRunning, callStack, memoryHeap, error, logs = [] } = useJSEngine();
 
   // Reset editor state when switching modules
   useEffect(() => {
@@ -81,7 +79,7 @@ function DashboardContent() {
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
               transition={{ type: "spring", bounce: 0, duration: 0.5 }}
-              className="absolute right-0 h-full w-full md:w-1/2 flex flex-col bg-white dark:bg-[#000000] border-l border-neutral-200 dark:border-[#222222] z-40"
+              className="absolute md:relative right-0 h-full w-full md:w-1/2 flex flex-col bg-white dark:bg-[#000000] border-l border-neutral-200 dark:border-[#222222] z-40"
             >
               
               {/* Close Button */}
@@ -93,16 +91,18 @@ function DashboardContent() {
                 <svg className="w-4 h-4 text-neutral-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
               </button>
 
-              <div className="flex-1 relative pt-12 p-4">
+              <div className="flex-1 min-h-0 relative pt-12 p-4 flex flex-col">
                 <DynamicEditor value={code} onChange={(val) => setCode(val || '')} />
               </div>
 
-              <VisualizerDrawer 
-                callStack={callStack} 
-                memoryHeap={memoryHeap} 
-                logs={logs} 
-                error={error} 
-              />
+              <div className="flex-1 min-h-0 border-t border-neutral-200 dark:border-[#222222]">
+                <VisualizerDrawer 
+                  callStack={callStack} 
+                  memoryHeap={memoryHeap} 
+                  logs={logs} 
+                  error={error} 
+                />
+              </div>
             </motion.div>
           )}
         </AnimatePresence>

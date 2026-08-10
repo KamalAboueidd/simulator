@@ -10,10 +10,11 @@ const initialState: EngineState = {
   currentLine: null,
   isRunning: false,
   error: null,
+  logs: [],
 };
 
-export function useJSEngine() {
-  const [state, setState] = useState<EngineState>(initialState);
+export function useJSEngine(initialCode: string = '') {
+  const [state, setState] = useState<EngineState>({ ...initialState, code: initialCode });
   const workerRef = useRef<Worker | null>(null);
 
   const setupWorker = useCallback(() => {
@@ -87,8 +88,13 @@ export function useJSEngine() {
     workerRef.current = setupWorker();
   }, [setupWorker]);
 
+  const setCode = useCallback((newCode: string) => {
+    setState((prev) => ({ ...prev, code: newCode }));
+  }, []);
+
   return {
     ...state,
+    setCode,
     runCode,
     nextStep,
     reset,

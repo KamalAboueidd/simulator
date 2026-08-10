@@ -4,12 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 
-export const SystemIcon = ({ className = "w-4 h-4" }: { className?: string }) => (
-  <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className={className}>
-    <rect width="24" height="24" rx="6" className="fill-black dark:fill-white" />
-    <path d="M14.5 16.5C13.5 17.5 12 18 10 18C8 18 6.5 17.5 5.5 16.5L6.5 15C7.5 16 8.5 16.5 10 16.5C11.5 16.5 12.5 16 12.5 15C12.5 14 11.5 13.5 9.5 13C7.5 12.5 5.5 11.5 5.5 9C5.5 6.5 7.5 5 10 5C12 5 13.5 5.5 14.5 6.5L13.5 8C12.5 7 11.5 6.5 10 6.5C8.5 6.5 7.5 7 7.5 8C7.5 9 8.5 9.5 10.5 10C12.5 10.5 14.5 11.5 14.5 14C14.5 16.5 13.5 18 11.5 18C9.5 18 7.5 17 6.5 15.5L7.5 14Z" className="fill-white dark:fill-black" />
-  </svg>
-);
+import Image from 'next/image';
 
 const modules = [
   {
@@ -83,7 +78,9 @@ export default function Sidebar() {
     <aside className="relative w-full md:w-64 bg-white dark:bg-[#000000] flex flex-col shrink-0 border-b md:border-b-0 md:border-r border-neutral-200 dark:border-[#111111] z-50">
       <div className="px-4 h-14 flex items-center justify-between border-b border-transparent">
         <Link href="/" className="flex items-center gap-2 text-[14px] font-semibold tracking-tight text-neutral-900 dark:text-[#eaeaea] hover:opacity-80 transition-opacity">
-          <SystemIcon className="w-4 h-4" />
+          <div className="relative w-5 h-5 flex items-center justify-center rounded-sm overflow-hidden border border-neutral-200 dark:border-[#333333]">
+            <Image src="/logo.png" alt="JS-Mastery Logo" fill className="object-cover" />
+          </div>
           JS Engine
         </Link>
         <button 
@@ -105,7 +102,7 @@ export default function Sidebar() {
         {/* Playground Link */}
         <div className="mb-2">
           <Link 
-            href="/dashboard/playground"
+            href="/simulator"
             onClick={() => setIsOpen(false)}
             className="flex items-center gap-2 px-3 py-2 text-[13px] font-semibold rounded-md bg-emerald-50 text-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/30 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 transition-colors"
           >
@@ -123,7 +120,7 @@ export default function Sidebar() {
               {group.items.map((item) => (
                 <Link
                   key={item.id}
-                  href={`/dashboard?module=${item.id}`}
+                  href={`/learn?module=${item.id}`}
                   onClick={() => setIsOpen(false)}
                   className={`block px-3 py-1.5 text-[13px] rounded-md transition-colors ${
                     activeModule === item.id 

@@ -4,6 +4,7 @@ import { GeistMono } from "geist/font/mono";
 import "./globals.css";
 import { cn } from "@/lib/utils";
 import { ThemeProvider } from "@/components/ThemeProvider";
+import Navbar from "@/components/layout/Navbar";
 
 export const metadata: Metadata = {
   title: "JS-Mastery Engine",
@@ -31,7 +32,10 @@ export default function RootLayout({
           disableTransitionOnChange
         >
           <div className="flex min-h-[100dvh] flex-col">
-            {children}
+            <Navbar />
+            <div className="flex-1 flex flex-col min-h-0">
+              {children}
+            </div>
           </div>
         </ThemeProvider>
       </body>
