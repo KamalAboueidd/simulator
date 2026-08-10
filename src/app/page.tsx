@@ -63,7 +63,7 @@ export default function LandingPage() {
   const spotlightBackground = useMotionTemplate`radial-gradient(600px circle at ${smoothX}px ${smoothY}px, rgba(255,255,255,0.06), transparent 40%)`;
 
   return (
-    <div className="relative flex flex-col items-center justify-center min-h-[100dvh] overflow-x-hidden bg-[#000000] text-white px-4 py-20 lg:py-0 selection:bg-white/20">
+    <div className="relative flex flex-col items-center justify-start lg:justify-center min-h-[100dvh] overflow-x-hidden bg-[#000000] text-white px-4 pt-28 pb-20 lg:py-0 selection:bg-white/20">
       
       {/* Interactive Spotlight */}
       <motion.div

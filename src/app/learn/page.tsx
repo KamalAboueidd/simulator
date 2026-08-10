@@ -80,23 +80,23 @@ function DashboardContent() {
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
               transition={{ type: "spring", bounce: 0, duration: 0.5 }}
-              className="absolute md:relative right-0 h-full w-full md:w-[45%] lg:w-[40%] flex flex-col bg-white dark:bg-[#000000] border-l border-neutral-200 dark:border-[#222222] z-40"
+              className="absolute md:relative right-0 h-full w-full md:w-[45%] lg:w-[40%] flex flex-col md:overflow-hidden overflow-y-auto bg-white dark:bg-[#000000] border-l border-neutral-200 dark:border-[#222222] z-40 pb-20 md:pb-0"
             >
               
               {/* Close Button */}
               <button 
                 onClick={() => setIsEditorOpen(false)}
-                className="absolute top-3 right-4 z-50 p-1.5 text-neutral-400 hover:text-neutral-900 dark:hover:text-white transition-colors cursor-pointer"
+                className="absolute top-3 right-4 z-50 p-1.5 text-neutral-400 hover:text-neutral-900 dark:hover:text-white transition-colors cursor-pointer bg-white/80 dark:bg-black/80 rounded backdrop-blur-sm"
                 title="Close Editor"
               >
                 <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
               </button>
 
-              <div className="flex-1 min-h-0 relative pt-12 p-4 flex flex-col">
+              <div className="min-h-[50vh] md:min-h-0 md:flex-1 shrink-0 relative pt-12 p-4 flex flex-col">
                 <DynamicEditor value={code} onChange={(val) => setCode(val || '')} highlightLine={currentLine} />
               </div>
 
-              <div className="flex-1 min-h-0 border-t border-neutral-200 dark:border-[#222222]">
+              <div className="min-h-[50vh] md:min-h-0 md:flex-1 shrink-0 border-t border-neutral-200 dark:border-[#222222] flex flex-col">
                 <VisualizerDrawer 
                   callStack={callStack} 
                   memoryHeap={memoryHeap} 

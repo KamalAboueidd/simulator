@@ -13,13 +13,13 @@ interface ControlBarProps {
 
 export default function ControlBar({ isRunning, onRun, onDebug, onStep, onReset }: ControlBarProps) {
   return (
-    <div className="flex items-center space-x-3 p-2 bg-[#0a0a0a] border border-[#222222] rounded-md">
+    <div className="flex items-center space-x-1.5 md:space-x-3 p-1.5 md:p-2 bg-[#0a0a0a] border border-[#222222] rounded-md overflow-x-auto w-full md:w-auto hide-scrollbar">
       <button
         onClick={onRun}
         disabled={isRunning}
-        className="flex items-center space-x-2 px-4 py-1.5 bg-emerald-600 text-white font-medium text-sm rounded cursor-pointer hover:bg-emerald-500 hover:scale-[1.02] active:scale-[0.98] transition-all duration-150 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
+        className="flex items-center space-x-1.5 md:space-x-2 px-3 md:px-4 py-1.5 bg-emerald-600 text-white font-medium text-xs md:text-sm rounded cursor-pointer hover:bg-emerald-500 hover:scale-[1.02] active:scale-[0.98] transition-all duration-150 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 whitespace-nowrap"
       >
-        <Play size={16} fill="currentColor" />
+        <Play size={14} className="md:w-4 md:h-4" fill="currentColor" />
         <span>Run</span>
       </button>
 
@@ -27,9 +27,9 @@ export default function ControlBar({ isRunning, onRun, onDebug, onStep, onReset 
         <button
           onClick={onDebug}
           disabled={isRunning}
-          className="flex items-center space-x-2 px-4 py-1.5 bg-white text-black font-medium text-sm rounded cursor-pointer hover:bg-neutral-200 hover:scale-[1.02] active:scale-[0.98] transition-all duration-150 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
+          className="flex items-center space-x-1.5 md:space-x-2 px-3 md:px-4 py-1.5 bg-white text-black font-medium text-xs md:text-sm rounded cursor-pointer hover:bg-neutral-200 hover:scale-[1.02] active:scale-[0.98] transition-all duration-150 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 whitespace-nowrap"
         >
-          <Activity size={16} />
+          <Activity size={14} className="md:w-4 md:h-4" />
           <span>Debug</span>
         </button>
       )}
@@ -37,18 +37,18 @@ export default function ControlBar({ isRunning, onRun, onDebug, onStep, onReset 
       <button
         onClick={onStep}
         disabled={!isRunning}
-        className="flex items-center space-x-2 px-4 py-1.5 bg-[#111111] border border-[#222222] text-white font-medium text-sm rounded cursor-pointer hover:bg-[#222222] hover:scale-[1.02] active:scale-[0.98] transition-all duration-150 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
+        className="flex items-center space-x-1.5 md:space-x-2 px-3 md:px-4 py-1.5 bg-[#111111] border border-[#222222] text-white font-medium text-xs md:text-sm rounded cursor-pointer hover:bg-[#222222] hover:scale-[1.02] active:scale-[0.98] transition-all duration-150 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 whitespace-nowrap"
       >
-        <StepForward size={16} />
-        <span>Step</span>
+        <StepForward size={14} className="md:w-4 md:h-4" />
+        <span className="hidden sm:inline">Step</span>
       </button>
 
       <button
         onClick={onReset}
-        className="flex items-center space-x-2 px-4 py-1.5 bg-transparent text-[#888888] hover:text-white font-medium text-sm rounded cursor-pointer hover:scale-[1.02] active:scale-[0.98] transition-all duration-150"
+        className="flex items-center space-x-1.5 md:space-x-2 px-3 md:px-4 py-1.5 bg-transparent text-[#888888] hover:text-white font-medium text-xs md:text-sm rounded cursor-pointer hover:scale-[1.02] active:scale-[0.98] transition-all duration-150 whitespace-nowrap"
       >
-        <RotateCcw size={16} />
-        <span>Reset</span>
+        <RotateCcw size={14} className="md:w-4 md:h-4" />
+        <span className="hidden sm:inline">Reset</span>
       </button>
     </div>
   );
