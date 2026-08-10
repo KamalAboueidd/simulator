@@ -7,11 +7,14 @@ import { useTheme } from 'next-themes';
 interface CodeEditorProps {
   value: string;
   onChange: (value: string | undefined) => void;
+  highlightLine?: number | null;
 }
 
-export default function CodeEditor({ value, onChange }: CodeEditorProps) {
+export default function CodeEditor({ value, onChange, highlightLine }: CodeEditorProps) {
   const monaco = useMonaco();
   const { theme } = useTheme();
+  const editorRef = React.useRef<any>(null);
+  const decorationsRef = React.useRef<string[]>([]);
 
   React.useEffect(() => {
     if (monaco) {
@@ -41,6 +44,30 @@ export default function CodeEditor({ value, onChange }: CodeEditorProps) {
     }
   }, [monaco, theme]);
 
+  React.useEffect(() => {
+    if (editorRef.current && monaco) {
+      const editor = editorRef.current;
+      
+      if (highlightLine) {
+        decorationsRef.current = editor.deltaDecorations(
+          decorationsRef.current,
+          [
+            {
+              range: new monaco.Range(highlightLine, 1, highlightLine, 1),
+              options: {
+                isWholeLine: true,
+                className: 'bg-emerald-500/20 border-l-2 border-emerald-500',
+              },
+            },
+          ]
+        );
+        editor.revealLineInCenterIfOutsideViewport(highlightLine);
+      } else {
+        decorationsRef.current = editor.deltaDecorations(decorationsRef.current, []);
+      }
+    }
+  }, [highlightLine, monaco]);
+
   return (
     <div className="h-full w-full rounded-md overflow-hidden border border-[#222222]">
       <Editor
@@ -49,11 +76,14 @@ export default function CodeEditor({ value, onChange }: CodeEditorProps) {
         value={value}
         onChange={onChange}
         theme="vs-dark"
+        onMount={(editor) => {
+          editorRef.current = editor;
+        }}
         options={{
           fontFamily: 'var(--font-geist-mono), monospace',
-          fontSize: 14,
+          fontSize: 12,
           minimap: { enabled: false },
-          lineHeight: 24,
+          lineHeight: 20,
           padding: { top: 16, bottom: 16 },
           scrollBeyondLastLine: false,
           smoothScrolling: true,

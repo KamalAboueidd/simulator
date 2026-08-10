@@ -5,11 +5,12 @@ import { WebWorkerEvent, CallStackFrame, MemoryHeapItem } from '../types/engine'
 // In a full implementation, this integrates with an AST parser (e.g., Acorn)
 // to traverse nodes and simulate execution step-by-step.
 
+import { Interpreter } from './interpreter';
+
 class EngineSimulator {
   private code: string = '';
   private isRunning: boolean = false;
-  private currentStep: number = 0;
-  
+  private interpreter: Interpreter | null = null;
   private callStack: CallStackFrame[] = [];
   private memoryHeap: MemoryHeapItem[] = [];
 
@@ -18,51 +19,38 @@ class EngineSimulator {
   public init(code: string) {
     this.code = code;
     this.isRunning = true;
-    this.currentStep = 0;
     this.callStack = [];
     this.memoryHeap = [];
     
     this.pushEvent('INIT', { message: 'Engine initialized' });
     
-    // Simulate initial Global Execution Context setup
-    this.pushCallStackUpdate([{
-      id: 'global-1',
-      functionName: 'Global Execution Context',
-      line: 1,
-      scope: {},
-      args: []
-    }]);
+    try {
+      this.interpreter = new Interpreter(
+        code,
+        (stack, heap, line) => {
+          this.pushCallStackUpdate(stack);
+          this.pushHeapUpdate(heap);
+          this.pushEvent('STEP', { step: 0, line });
+        },
+        (logs) => {
+          this.pushEvent('LOGS_UPDATE', { logs });
+        }
+      );
+    } catch (e: any) {
+      this.pushEvent('ERROR', { message: `Parse Error: ${e.message}` });
+      this.isRunning = false;
+    }
   }
 
   public step() {
-    if (!this.isRunning) return;
-    
-    this.currentStep++;
+    if (!this.isRunning || !this.interpreter) return;
     
     try {
-      // ---------------------------------------------------------
-      // MOCK STEP LOGIC:
-      // Replace with AST Node visitation logic in the future.
-      // ---------------------------------------------------------
-      
-      if (this.currentStep === 1) {
-        this.pushCallStackUpdate([
-          ...this.callStack,
-          { id: `fn-${this.currentStep}`, functionName: 'main()', line: 2, scope: { count: 10 }, args: [] }
-        ]);
-        
-        this.pushHeapUpdate([
-          { id: `heap-${this.currentStep}`, address: '0x00A1', type: 'number', value: 10, size: 8 }
-        ]);
-      } 
-      else if (this.currentStep > 5) {
+      const hasMoreSteps = this.interpreter.step();
+      if (!hasMoreSteps) {
         this.isRunning = false;
         this.pushEvent('COMPLETE', { message: 'Execution finished' });
-        return;
       }
-
-      this.pushEvent('STEP', { step: this.currentStep, line: this.currentStep });
-      
     } catch (error: any) {
       this.isRunning = false;
       this.pushEvent('ERROR', { message: error.message });
@@ -86,6 +74,36 @@ class EngineSimulator {
       timestamp: Date.now()
     } as WebWorkerEvent);
   }
+
+  public run(code: string) {
+    this.code = code;
+    this.pushEvent('INIT', { message: 'Engine initialized for run' });
+    
+    const logs: string[] = [];
+    
+    // Create a custom console to capture logs
+    const customConsole = {
+      log: (...args: any[]) => {
+        logs.push(args.map(arg => typeof arg === 'object' ? JSON.stringify(arg) : String(arg)).join(' '));
+      },
+      error: (...args: any[]) => {
+        logs.push('[ERROR] ' + args.map(arg => typeof arg === 'object' ? JSON.stringify(arg) : String(arg)).join(' '));
+      },
+      warn: (...args: any[]) => {
+        logs.push('[WARN] ' + args.map(arg => typeof arg === 'object' ? JSON.stringify(arg) : String(arg)).join(' '));
+      }
+    };
+
+    try {
+      // Execute the code using new Function, passing our custom console
+      const execute = new Function('console', code);
+      execute(customConsole);
+      this.pushEvent('LOGS_UPDATE', { logs });
+      this.pushEvent('COMPLETE', { message: 'Execution finished' });
+    } catch (error: any) {
+      this.pushEvent('ERROR', { message: error.message });
+    }
+  }
 }
 
 const engine = new EngineSimulator();
@@ -95,6 +113,9 @@ self.addEventListener("message", (event) => {
 
   try {
     switch (action) {
+      case 'RUN':
+        engine.run(payload.code);
+        break;
       case 'INIT':
         engine.init(payload.code);
         break;

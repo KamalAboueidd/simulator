@@ -31,9 +31,9 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          <div className="flex min-h-[100dvh] flex-col">
+          <div className="flex h-[100dvh] flex-col overflow-hidden">
             <Navbar />
-            <div className="flex-1 flex flex-col min-h-0">
+            <div className="flex-1 flex flex-col min-h-0 overflow-y-auto">
               {children}
             </div>
           </div>

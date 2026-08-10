@@ -5,56 +5,88 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import Image from 'next/image';
 import { ThemeToggle } from '@/components/ThemeToggle';
+import { BookOpen, Code, Briefcase } from 'lucide-react';
 
 export default function Navbar() {
   const pathname = usePathname();
 
   const navLinks = [
-    { name: 'Learn', path: '/learn' },
-    { name: 'Simulator', path: '/simulator' },
-    { name: 'Interview', path: '/interview' },
+    { name: 'Learn', path: '/learn', icon: BookOpen },
+    { name: 'Simulator', path: '/simulator', icon: Code },
+    { name: 'Interview', path: '/interview', icon: Briefcase },
   ];
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-neutral-200 dark:border-[#222222] bg-white/80 dark:bg-[#000000]/80 backdrop-blur-md">
-      <div className="flex h-14 items-center justify-between px-4 md:px-6 w-full">
-        {/* Logo & Brand */}
-        <div className="flex items-center gap-6">
-          <Link href="/" className="flex items-center gap-2 transition-opacity hover:opacity-80">
-            <div className="relative w-6 h-6 flex items-center justify-center rounded-sm overflow-hidden border border-neutral-200 dark:border-[#333333]">
-              <Image src="/logo.png" alt="JS-Mastery Logo" fill className="object-cover" />
-            </div>
-            <span className="font-bold text-sm tracking-tight text-neutral-900 dark:text-[#eaeaea]">JS-Mastery</span>
-          </Link>
-          
-          <div className="hidden md:block w-px h-4 bg-neutral-200 dark:bg-[#333333]" />
-          
-          {/* Main Navigation */}
-          <nav className="hidden md:flex items-center gap-1">
+    <>
+      {/* Top Navbar (Desktop Only) */}
+      <header className="hidden md:block sticky top-0 z-50 w-full border-b border-neutral-200 dark:border-[#222222] bg-white/80 dark:bg-[#000000]/80 backdrop-blur-md">
+        <div className="flex h-14 items-center justify-between px-4 md:px-6 w-full">
+          {/* Logo & Brand */}
+          <div className="flex items-center gap-6">
+            <Link href="/" className="flex items-center gap-2 transition-opacity hover:opacity-80">
+              <div className="relative w-6 h-6 flex items-center justify-center rounded-sm overflow-hidden border border-neutral-200 dark:border-[#333333]">
+                <Image src="/logo.png" alt="JS-Mastery Logo" fill className="object-cover" />
+              </div>
+              <span className="font-bold text-sm tracking-tight text-neutral-900 dark:text-[#eaeaea]">JS-Mastery</span>
+            </Link>
+            
+            <div className="hidden md:block w-px h-4 bg-neutral-200 dark:bg-[#333333]" />
+            
+            {/* Main Navigation (Desktop) */}
+            <nav className="hidden md:flex items-center gap-1">
+              {navLinks.map((link) => {
+                const isActive = pathname.startsWith(link.path);
+                const Icon = link.icon;
+                return (
+                  <Link
+                    key={link.path}
+                    href={link.path}
+                    className={`flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-medium transition-all ${
+                      isActive
+                        ? 'bg-neutral-100 text-neutral-900 dark:bg-[#111111] dark:text-white'
+                        : 'text-neutral-600 hover:text-neutral-900 hover:bg-neutral-50 dark:text-[#a1a1a1] dark:hover:text-white dark:hover:bg-[#111111]'
+                    }`}
+                  >
+                    <Icon className="w-4 h-4" />
+                    {link.name}
+                  </Link>
+                );
+              })}
+            </nav>
+          </div>
+
+          {/* Right side controls */}
+          <div className="flex items-center gap-3 md:gap-4">
+            <ThemeToggle />
+          </div>
+        </div>
+      </header>
+
+      {/* Mobile Bottom Navigation Bar (Hidden on landing page) */}
+      {pathname !== '/' && (
+        <nav className="md:hidden fixed bottom-0 left-0 w-full z-50 border-t border-neutral-200 dark:border-[#222222] bg-white dark:bg-[#000000] pb-safe">
+          <div className="flex items-center justify-around h-16 px-2">
             {navLinks.map((link) => {
               const isActive = pathname.startsWith(link.path);
+              const Icon = link.icon;
               return (
                 <Link
                   key={link.path}
                   href={link.path}
-                  className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
+                  className={`flex flex-col items-center justify-center w-full h-full gap-1 transition-colors ${
                     isActive
-                      ? 'bg-neutral-100 text-neutral-900 dark:bg-[#111111] dark:text-white'
-                      : 'text-neutral-600 hover:text-neutral-900 hover:bg-neutral-50 dark:text-[#a1a1a1] dark:hover:text-white dark:hover:bg-[#111111]'
+                      ? 'text-emerald-600 dark:text-emerald-500'
+                      : 'text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white'
                   }`}
                 >
-                  {link.name}
+                  <Icon className={`w-5 h-5 ${isActive ? 'animate-pulse' : ''}`} />
+                  <span className="text-[10px] font-semibold tracking-wide uppercase">{link.name}</span>
                 </Link>
               );
             })}
-          </nav>
-        </div>
-
-        {/* Right side controls */}
-        <div className="flex items-center gap-3 md:gap-4">
-          <ThemeToggle />
-        </div>
-      </div>
-    </header>
+          </div>
+        </nav>
+      )}
+    </>
   );
 }

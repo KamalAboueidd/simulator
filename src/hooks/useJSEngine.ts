@@ -40,6 +40,9 @@ export function useJSEngine(initialCode: string = '') {
         case 'HEAP_UPDATE':
           setState((prev) => ({ ...prev, memoryHeap: payload.memoryHeap }));
           break;
+        case 'LOGS_UPDATE':
+          setState((prev) => ({ ...prev, logs: [...prev.logs, ...payload.logs] }));
+          break;
         case 'COMPLETE':
           setState((prev) => ({ ...prev, isRunning: false }));
           break;
@@ -70,6 +73,13 @@ export function useJSEngine(initialCode: string = '') {
   const runCode = useCallback((code: string) => {
     setState({ ...initialState, code, isRunning: true });
     if (workerRef.current) {
+      workerRef.current.postMessage({ action: 'RUN', payload: { code } });
+    }
+  }, []);
+
+  const debugCode = useCallback((code: string) => {
+    setState({ ...initialState, code, isRunning: true });
+    if (workerRef.current) {
       workerRef.current.postMessage({ action: 'INIT', payload: { code } });
     }
   }, []);
@@ -96,6 +106,7 @@ export function useJSEngine(initialCode: string = '') {
     ...state,
     setCode,
     runCode,
+    debugCode,
     nextStep,
     reset,
   };

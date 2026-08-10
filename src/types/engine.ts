@@ -34,7 +34,8 @@ export type WebWorkerEventType =
   | 'CALL_STACK_UPDATE' 
   | 'HEAP_UPDATE' 
   | 'ERROR' 
-  | 'COMPLETE';
+  | 'COMPLETE'
+  | 'LOGS_UPDATE';
 
 export interface WebWorkerEvent {
   type: WebWorkerEventType;

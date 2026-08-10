@@ -28,7 +28,7 @@ function DashboardContent() {
   const searchParams = useSearchParams();
   const moduleParam = searchParams.get('module') || 'context';
   
-  const { runCode, nextStep, reset, isRunning, callStack, memoryHeap, error, logs = [] } = useJSEngine();
+  const { runCode, debugCode, nextStep, reset, isRunning, callStack, memoryHeap, error, logs = [], currentLine } = useJSEngine();
 
   // Reset editor state when switching modules
   useEffect(() => {
@@ -56,6 +56,7 @@ function DashboardContent() {
             <ControlBar 
               isRunning={isRunning} 
               onRun={() => runCode(code)} 
+              onDebug={() => debugCode(code)}
               onStep={nextStep} 
               onReset={reset} 
             />
@@ -67,7 +68,7 @@ function DashboardContent() {
       <main className="flex-1 flex min-h-0 relative overflow-hidden">
         
         {/* Left: Documentation Panel */}
-        <div className={`flex-1 flex flex-col min-h-0 min-w-0 transition-all duration-500 ease-in-out ${isEditorOpen ? 'hidden md:flex md:w-1/2 border-r border-neutral-200 dark:border-[#222222]' : 'w-full'}`}>
+        <div className={`flex-1 flex flex-col min-h-0 min-w-0 transition-all duration-500 ease-in-out ${isEditorOpen ? 'hidden md:flex md:w-[55%] lg:w-[60%] border-r border-neutral-200 dark:border-[#222222]' : 'w-full'}`}>
            <DocumentationPanel onTryIt={handleTryIt} />
         </div>
 
@@ -79,20 +80,20 @@ function DashboardContent() {
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
               transition={{ type: "spring", bounce: 0, duration: 0.5 }}
-              className="absolute md:relative right-0 h-full w-full md:w-1/2 flex flex-col bg-white dark:bg-[#000000] border-l border-neutral-200 dark:border-[#222222] z-40"
+              className="absolute md:relative right-0 h-full w-full md:w-[45%] lg:w-[40%] flex flex-col bg-white dark:bg-[#000000] border-l border-neutral-200 dark:border-[#222222] z-40"
             >
               
               {/* Close Button */}
               <button 
                 onClick={() => setIsEditorOpen(false)}
-                className="absolute top-2 right-4 z-50 p-2 bg-neutral-100 dark:bg-[#111111] hover:bg-neutral-200 dark:hover:bg-[#222222] rounded-md transition-colors"
+                className="absolute top-3 right-4 z-50 p-1.5 text-neutral-400 hover:text-neutral-900 dark:hover:text-white transition-colors cursor-pointer"
                 title="Close Editor"
               >
-                <svg className="w-4 h-4 text-neutral-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
+                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
               </button>
 
               <div className="flex-1 min-h-0 relative pt-12 p-4 flex flex-col">
-                <DynamicEditor value={code} onChange={(val) => setCode(val || '')} />
+                <DynamicEditor value={code} onChange={(val) => setCode(val || '')} highlightLine={currentLine} />
               </div>
 
               <div className="flex-1 min-h-0 border-t border-neutral-200 dark:border-[#222222]">
@@ -113,7 +114,7 @@ function DashboardContent() {
 
 export default function DashboardPage() {
   return (
-    <Suspense fallback={<div className="flex-1 flex items-center justify-center text-neutral-900 dark:text-white min-h-0">Loading Workspace...</div>}>
+    <Suspense fallback={<div className="flex-1 flex items-center justify-center w-full h-full bg-white dark:bg-[#000000] min-h-0"><div className="w-6 h-6 border-2 border-neutral-300 border-t-neutral-900 dark:border-neutral-700 dark:border-t-white rounded-full animate-spin" /></div>}>
       <DashboardContent />
     </Suspense>
   );
