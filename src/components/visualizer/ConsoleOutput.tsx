@@ -1,13 +1,15 @@
 'use client';
 
 import React, { useRef, useEffect } from 'react';
+import { Ban } from 'lucide-react';
 
 interface ConsoleOutputProps {
   logs: string[];
   error: string | null;
+  onClear?: () => void;
 }
 
-export default function ConsoleOutput({ logs, error }: ConsoleOutputProps) {
+export default function ConsoleOutput({ logs, error, onClear }: ConsoleOutputProps) {
   const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -16,8 +18,22 @@ export default function ConsoleOutput({ logs, error }: ConsoleOutputProps) {
 
   return (
     <div className="flex flex-col h-full bg-[#0a0a0a] border border-[#222222] rounded-md overflow-hidden font-mono">
-      <div className="px-4 py-2 border-b border-[#222222] bg-[#000000] flex justify-between items-center">
+      <div className="px-4 py-2 border-b border-[#222222] bg-[#000000] flex justify-between items-center shrink-0">
         <h3 className="text-xs font-semibold text-[#888888] tracking-widest uppercase">Console</h3>
+        {onClear && (
+          <button 
+            onClick={onClear}
+            disabled={logs.length === 0 && !error}
+            className={`flex items-center justify-center p-1 rounded transition-colors ${
+              logs.length === 0 && !error 
+                ? 'text-[#333333] cursor-not-allowed' 
+                : 'text-[#555555] hover:text-[#eeeeee] hover:bg-[#222222]'
+            }`}
+            title="Clear Console"
+          >
+            <Ban size={14} />
+          </button>
+        )}
       </div>
       <div className="flex-1 p-3 overflow-y-auto bg-[#000000] text-sm">
         {logs.length === 0 && !error && (

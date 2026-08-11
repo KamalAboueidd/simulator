@@ -73,6 +73,11 @@ function DashboardContent() {
     setIsEditorOpen(true);
   };
 
+  const clearConsole = () => {
+    setLogs([]);
+    setError(null);
+  };
+
   return (
     <div className="flex-1 min-h-0 flex flex-col w-full bg-white dark:bg-[#000000]">
       {/* Top Header Shell */}
@@ -128,7 +133,7 @@ function DashboardContent() {
               </div>
 
               <div className="min-h-[50vh] md:min-h-0 md:flex-[1] shrink-0 border-t border-neutral-200 dark:border-[#222222] flex flex-col p-4">
-                <ConsoleOutput logs={logs} error={error} />
+                <ConsoleOutput logs={logs} error={error} onClear={clearConsole} />
               </div>
             </motion.div>
           )}

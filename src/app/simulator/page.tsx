@@ -6,6 +6,7 @@ import { useJSEngine } from '@/hooks/useJSEngine';
 import CallStackVisualizer from '@/components/visualizer/CallStackVisualizer';
 import MemoryHeapVisualizer from '@/components/visualizer/MemoryHeapVisualizer';
 import EventLoopVisualizer from '@/components/visualizer/EventLoopVisualizer';
+import WebAPIsVisualizer from '@/components/visualizer/WebAPIsVisualizer';
 import ConsoleOutput from '@/components/visualizer/ConsoleOutput';
 import ControlBar from '@/components/visualizer/ControlBar';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -33,22 +34,13 @@ console.log('End');
 `;
 
 export default function DashboardPage() {
-  const { code, setCode, runCode, debugCode, isRunning, callStack, memoryHeap, macrotaskQueue, microtaskQueue, virtualTime, webAPIs, logs, error, reset, nextStep, prevStep, jumpToStep, canStepBackward, canStepForward, currentLoc, historyLength, activeIndex, history } = useJSEngine(DEFAULT_CODE);
+  const { code, setCode, runCode, debugCode, isRunning, callStack, memoryHeap, macrotaskQueue, microtaskQueue, virtualTime, webAPIs, logs, error, reset, nextStep, prevStep, jumpToStep, canStepBackward, canStepForward, currentLoc, historyLength, activeIndex, history, clearLogs } = useJSEngine(DEFAULT_CODE);
 
 
   return (
     <div className="flex flex-col h-screen w-full bg-neutral-100 dark:bg-[#050505] text-neutral-900 dark:text-neutral-100 font-sans overflow-hidden">
       
-      {/* 1. Header & Controls */}
-      <header className="h-14 flex items-center justify-between px-4 md:px-6 border-b border-neutral-200 dark:border-[#222222] shrink-0 bg-white dark:bg-[#0a0a0a]">
-        <div className="flex items-center gap-4">
-          <h2 className="text-[10px] md:text-xs font-semibold tracking-wider md:tracking-widest uppercase text-emerald-600 dark:text-emerald-500 flex items-center gap-1.5 md:gap-2 whitespace-nowrap">
-            <span className="w-1.5 h-1.5 md:w-2 md:h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-            JS Mastery Engine
-          </h2>
-        </div>
-        
-      </header>
+
 
       {/* 2. Main Dashboard Grid */}
       <main className="flex-1 p-2 md:p-4 gap-2 md:gap-4 flex flex-col min-h-0 overflow-y-auto custom-scrollbar">
@@ -56,7 +48,10 @@ export default function DashboardPage() {
         {/* Top Section: Editor (Full Width) */}
         <div className="h-[40vh] md:h-[45vh] shrink-0 bg-white dark:bg-[#000000] border border-neutral-200 dark:border-[#222222] rounded-xl overflow-hidden shadow-sm flex flex-col relative">
            <div className="bg-neutral-100 dark:bg-[#111111] px-4 py-2 border-b border-neutral-200 dark:border-[#222222] flex justify-between items-center shrink-0">
-             <h3 className="text-xs font-semibold uppercase tracking-widest text-neutral-600 dark:text-neutral-400">Code Editor</h3>
+             <h3 className="text-[10px] md:text-xs font-semibold tracking-wider md:tracking-widest uppercase text-emerald-600 dark:text-emerald-500 flex items-center gap-1.5 md:gap-2 whitespace-nowrap">
+               <span className="w-1.5 h-1.5 md:w-2 md:h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+               JS Mastery Engine
+             </h3>
              <ControlBar 
                isRunning={isRunning} 
                virtualTime={virtualTime}
@@ -100,19 +95,20 @@ export default function DashboardPage() {
                  <h3 className="text-xs font-semibold uppercase tracking-widest text-neutral-600 dark:text-neutral-400">Console Output</h3>
                </div>
                <div className="flex-1 overflow-y-auto min-h-0">
-                 <ConsoleOutput logs={logs} error={error} />
+                 <ConsoleOutput logs={logs} error={error} onClear={clearLogs} />
                </div>
              </div>
            </div>
 
-           {/* Column 2: Memory Heap & Event Loop */}
+           {/* Column 2: Web APIs & Event Loop Graphic */}
            <div className="flex flex-col gap-2 md:gap-4 h-[400px]">
              <div className="flex-[2] bg-white dark:bg-[#000000] border border-neutral-200 dark:border-[#222222] rounded-xl overflow-hidden shadow-sm flex flex-col min-h-0">
-               <div className="bg-neutral-100 dark:bg-[#111111] px-4 py-2 border-b border-neutral-200 dark:border-[#222222] shrink-0">
-                 <h3 className="text-xs font-semibold uppercase tracking-widest text-neutral-600 dark:text-neutral-400">Memory Heap</h3>
+               <div className="bg-neutral-100 dark:bg-[#111111] px-4 py-2 border-b border-neutral-200 dark:border-[#222222] shrink-0 flex justify-between items-center">
+                 <h3 className="text-xs font-semibold uppercase tracking-widest text-neutral-600 dark:text-neutral-400">Web APIs</h3>
+                 <span className="text-[10px] bg-orange-100 dark:bg-orange-900/30 text-orange-600 dark:text-orange-400 px-2 py-0.5 rounded-full font-medium">Timers, Fetch</span>
                </div>
                <div className="flex-1 p-3 overflow-y-auto min-h-0">
-                 <MemoryHeapVisualizer memoryHeap={memoryHeap} />
+                 <WebAPIsVisualizer webAPIs={webAPIs} />
                </div>
              </div>
 
@@ -120,18 +116,32 @@ export default function DashboardPage() {
                {/* Event Loop Graphic Placeholder */}
                <div className="relative w-24 h-24 border-4 border-dashed border-emerald-500/30 rounded-full flex items-center justify-center">
                   <div className="absolute inset-0 border-4 border-emerald-500 rounded-full border-t-transparent animate-spin"></div>
-                  <span className="text-xs font-bold text-emerald-500 uppercase">Event Loop</span>
+                  <span className="text-xs font-bold text-emerald-500 uppercase text-center">Event<br/>Loop</span>
                </div>
              </div>
            </div>
 
-           {/* Column 3: Event Loop Queues */}
-           <div className="h-[400px] bg-white dark:bg-[#000000] border border-neutral-200 dark:border-[#222222] rounded-xl overflow-hidden shadow-sm flex flex-col min-h-0">
-             <div className="bg-neutral-100 dark:bg-[#111111] px-4 py-2 border-b border-neutral-200 dark:border-[#222222] shrink-0">
-               <h3 className="text-xs font-semibold uppercase tracking-widest text-neutral-600 dark:text-neutral-400">Asynchronous APIs & Queues</h3>
+           {/* Column 3: Queues & Memory Heap */}
+           <div className="flex flex-col gap-2 md:gap-4 h-[400px] overflow-y-auto custom-scrollbar pr-1 pb-1">
+             
+             {/* Queues */}
+             <div className="shrink-0 h-[380px] bg-white dark:bg-[#000000] border border-neutral-200 dark:border-[#222222] rounded-xl overflow-hidden shadow-sm flex flex-col">
+               <div className="bg-neutral-100 dark:bg-[#111111] px-4 py-2 border-b border-neutral-200 dark:border-[#222222] shrink-0">
+                 <h3 className="text-xs font-semibold uppercase tracking-widest text-neutral-600 dark:text-neutral-400">Task Queues</h3>
+               </div>
+               <div className="flex-1 p-3 overflow-hidden min-h-0">
+                 <EventLoopVisualizer macrotasks={macrotaskQueue} microtasks={microtaskQueue} />
+               </div>
              </div>
-             <div className="flex-1 p-3 overflow-hidden min-h-0">
-               <EventLoopVisualizer macrotasks={macrotaskQueue} microtasks={microtaskQueue} webAPIs={webAPIs} />
+
+             {/* Memory Heap */}
+             <div className="shrink-0 h-[220px] bg-white dark:bg-[#000000] border border-neutral-200 dark:border-[#222222] rounded-xl overflow-hidden shadow-sm flex flex-col">
+               <div className="bg-neutral-100 dark:bg-[#111111] px-4 py-2 border-b border-neutral-200 dark:border-[#222222] shrink-0">
+                 <h3 className="text-xs font-semibold uppercase tracking-widest text-neutral-600 dark:text-neutral-400">Memory Heap</h3>
+               </div>
+               <div className="flex-1 p-3 overflow-y-auto min-h-0">
+                 <MemoryHeapVisualizer memoryHeap={memoryHeap} />
+               </div>
              </div>
            </div>
         </div>

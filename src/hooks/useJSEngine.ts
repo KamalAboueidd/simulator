@@ -28,7 +28,8 @@ export function useJSEngine(initialCode: string = '') {
   
   const [history, setHistory] = useState<EngineHistoryItem[]>([]);
   const [activeIndex, setActiveIndex] = useState<number>(-1);
-  const [isRunning, setIsRunning] = useState(false);
+  const [isRunning, setIsRunning] = useState(false); // Controls playback animation
+  const [isSimulationDone, setIsSimulationDone] = useState(false); // True when engine finishes execution
   const [error, setError] = useState<string | null>(null);
 
   const engineRef = useRef<SimulationEngine | null>(null);
@@ -38,14 +39,15 @@ export function useJSEngine(initialCode: string = '') {
     engineRef.current = new SimulationEngine((e: WebWorkerEvent) => {
       const { type, event, snapshot, error } = e;
 
-      if (type === 'ERROR') {
+      if (type === 'ERROR' || type === 'RUNTIME_ERROR') {
+        setError(error || 'An error occurred during execution');
         setIsRunning(false);
-        setError(error || 'Unknown error');
-        return;
+        setIsSimulationDone(true);
       }
 
       if (type === 'INIT_SUCCESS') {
         setIsRunning(false);
+        setIsSimulationDone(false);
         setError(null);
         setHistory([]);
         setActiveIndex(-1);
@@ -60,6 +62,7 @@ export function useJSEngine(initialCode: string = '') {
 
       if (type === 'COMPLETE') {
         setIsRunning(false);
+        setIsSimulationDone(true);
       }
     });
 
@@ -133,11 +136,19 @@ export function useJSEngine(initialCode: string = '') {
     setError(null);
     setHistory([]);
     setActiveIndex(-1);
+    setIsSimulationDone(false);
   }, []);
 
   const currentState = activeIndex >= 0 && activeIndex < history.length 
     ? history[activeIndex].snapshot 
     : initialSnapshot;
+
+  const canStepBackward = history.length > 0 && activeIndex > 0;
+  const canStepForward = (history.length > 0 && activeIndex < history.length - 1) || (!isSimulationDone && history.length > 0);
+
+  const clearLogs = useCallback(() => {
+    setLogs([]);
+  }, []);
 
   return {
     // Spread the active snapshot for easy access by the UI
@@ -153,13 +164,14 @@ export function useJSEngine(initialCode: string = '') {
     history,
     historyLength: history.length,
     activeIndex,
-    canStepBackward: activeIndex > 0,
-    canStepForward: isRunning || activeIndex < history.length - 1,
+    canStepBackward,
+    canStepForward,
     
     // Methods
     nextStep,
     prevStep,
     jumpToStep,
     reset,
+    clearLogs
   };
 }
