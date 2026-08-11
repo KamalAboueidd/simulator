@@ -56,6 +56,39 @@ export class SimulationEngine {
   }
 
   public init(code: string) {
+    // Reset all state for a fresh run
+    this.heap = new MemoryHeap();
+    this.stack = new CallStack();
+    this.taskQueue = new TaskQueue();
+    this.microtaskQueue = new MicrotaskQueue();
+    this.timerRegistry = new TimerRegistry();
+    this.globalEnv = new Environment();
+    this.executionContexts = [];
+    this.logs = [];
+    this.currentStep = 0;
+    this.virtualTime = 0;
+    this.currentLoc = null;
+
+    // Push initial global Execution Context
+    this.executionContexts.push({
+       id: `ec-${Date.now()}-global`,
+       type: 'global',
+       functionName: 'Global',
+       lexicalEnvironmentId: this.globalEnv.id,
+       variableEnvironmentId: this.globalEnv.id,
+       thisValue: 'window',
+       outerEnvironmentId: null,
+    });
+
+    // Push initial global frame
+    this.stack.push({
+      id: 'global',
+      functionName: 'Global Execution Context',
+      line: 1,
+      scope: this.globalEnv.getRecord(),
+      args: []
+    });
+
     try {
       this.ast = parse(code, {
         sourceType: 'module',

@@ -10,6 +10,13 @@ if (typeof window !== 'undefined' && process.env.NODE_ENV === 'development') {
     if (typeof args[0] === 'string' && args[0].includes('Encountered a script tag')) {
       return;
     }
+    // Suppress Monaco Editor 'Canceled' errors during fast refresh/unmount
+    if (args[0] && typeof args[0] === 'object' && args[0].message === 'Canceled') {
+      return;
+    }
+    if (typeof args[0] === 'string' && args[0].includes('Canceled')) {
+      return;
+    }
     orig.apply(console, args);
   };
 }

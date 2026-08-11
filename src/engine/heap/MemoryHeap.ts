@@ -7,6 +7,13 @@ export class MemoryHeap {
   constructor() {}
 
   public allocate(type: string, value: any, size: number = 8): string {
+    // Check if the exact object reference already exists in the heap
+    for (const [existingId, item] of this.items.entries()) {
+      if (item.value === value) {
+        return existingId;
+      }
+    }
+
     if (this.items.size >= this.maxHeapSize) {
       throw new Error('Heap out of memory limit (Simulated)');
     }

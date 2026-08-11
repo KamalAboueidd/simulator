@@ -80,7 +80,7 @@ export default function CodeEditor({ value, onChange, highlightLoc }: CodeEditor
   }, [highlightLoc, monaco]);
 
   return (
-    <div className="h-full w-full rounded-md overflow-hidden border border-[#222222]">
+    <div className="h-full w-full rounded-md overflow-hidden bg-transparent">
       <Editor
         height="100%"
         defaultLanguage="javascript"

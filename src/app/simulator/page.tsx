@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { Trash2 } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { useJSEngine } from '@/hooks/useJSEngine';
 import CallStackVisualizer from '@/components/visualizer/CallStackVisualizer';
@@ -9,6 +10,7 @@ import EventLoopVisualizer from '@/components/visualizer/EventLoopVisualizer';
 import WebAPIsVisualizer from '@/components/visualizer/WebAPIsVisualizer';
 import ConsoleOutput from '@/components/visualizer/ConsoleOutput';
 import ControlBar from '@/components/visualizer/ControlBar';
+import EventLoopGraphic from '@/components/visualizer/EventLoopGraphic';
 import { motion, AnimatePresence } from 'framer-motion';
 
 const DynamicEditor = dynamic(() => import('@/components/editor/CodeEditor'), {
@@ -71,7 +73,7 @@ export default function DashboardPage() {
                   style={{ top: `${(currentLoc.line - 1) * 20 + 8}px` }}
                 />
               )}
-              <DynamicEditor value={code} onChange={(val) => setCode(val || '')} highlightLoc={currentLoc} />
+              <DynamicEditor value={code} onChange={(val) => setCode(val || '')} highlightLoc={isRunning ? currentLoc : null} />
            </div>
         </div>
 
@@ -81,23 +83,9 @@ export default function DashboardPage() {
            <div className="flex flex-col gap-2 md:gap-4 h-[400px]">
              
 
-             <div className="flex-1 bg-white dark:bg-[#000000] border border-neutral-200 dark:border-[#222222] rounded-xl overflow-hidden shadow-sm flex flex-col min-h-0">
-               <div className="bg-neutral-100 dark:bg-[#111111] px-4 py-2 border-b border-neutral-200 dark:border-[#222222] shrink-0">
-                 <h3 className="text-xs font-semibold uppercase tracking-widest text-neutral-600 dark:text-neutral-400">Call Stack</h3>
-               </div>
-               <div className="flex-1 p-3 overflow-y-auto min-h-0">
-                 <CallStackVisualizer callStack={callStack} />
-               </div>
-             </div>
+             <CallStackVisualizer callStack={callStack} />
              
-             <div className="flex-1 bg-white dark:bg-[#000000] border border-neutral-200 dark:border-[#222222] rounded-xl overflow-hidden shadow-sm flex flex-col min-h-0">
-               <div className="bg-neutral-100 dark:bg-[#111111] px-4 py-2 border-b border-neutral-200 dark:border-[#222222] shrink-0">
-                 <h3 className="text-xs font-semibold uppercase tracking-widest text-neutral-600 dark:text-neutral-400">Console Output</h3>
-               </div>
-               <div className="flex-1 overflow-y-auto min-h-0">
-                 <ConsoleOutput logs={logs} error={error} />
-               </div>
-             </div>
+             <ConsoleOutput logs={logs} error={error} />
            </div>
 
            {/* Column 2: Web APIs & Event Loop Graphic */}
@@ -112,13 +100,7 @@ export default function DashboardPage() {
                </div>
              </div>
 
-             <div className="flex-[1] bg-white dark:bg-[#000000] border border-neutral-200 dark:border-[#222222] rounded-xl overflow-hidden shadow-sm flex flex-col items-center justify-center p-4">
-               {/* Event Loop Graphic Placeholder */}
-               <div className="relative w-24 h-24 border-4 border-dashed border-emerald-500/30 rounded-full flex items-center justify-center">
-                  <div className="absolute inset-0 border-4 border-emerald-500 rounded-full border-t-transparent animate-spin"></div>
-                  <span className="text-xs font-bold text-emerald-500 uppercase text-center">Event<br/>Loop</span>
-               </div>
-             </div>
+             <EventLoopGraphic history={history} activeIndex={activeIndex} callStackLength={callStack.length} />
            </div>
 
            {/* Column 3: Queues & Memory Heap */}
@@ -135,14 +117,7 @@ export default function DashboardPage() {
              </div>
 
              {/* Memory Heap */}
-             <div className="shrink-0 h-[220px] bg-white dark:bg-[#000000] border border-neutral-200 dark:border-[#222222] rounded-xl overflow-hidden shadow-sm flex flex-col">
-               <div className="bg-neutral-100 dark:bg-[#111111] px-4 py-2 border-b border-neutral-200 dark:border-[#222222] shrink-0">
-                 <h3 className="text-xs font-semibold uppercase tracking-widest text-neutral-600 dark:text-neutral-400">Memory Heap</h3>
-               </div>
-               <div className="flex-1 p-3 overflow-y-auto min-h-0">
-                 <MemoryHeapVisualizer memoryHeap={memoryHeap} />
-               </div>
-             </div>
+             <MemoryHeapVisualizer memoryHeap={memoryHeap} />
            </div>
         </div>
 
@@ -150,7 +125,21 @@ export default function DashboardPage() {
         <div className="h-[120px] shrink-0 bg-white dark:bg-[#000000] border border-neutral-200 dark:border-[#222222] rounded-xl overflow-hidden shadow-sm flex flex-col relative">
            <div className="bg-neutral-100 dark:bg-[#111111] px-4 py-2 border-b border-neutral-200 dark:border-[#222222] flex justify-between items-center shrink-0">
              <h3 className="text-xs font-semibold uppercase tracking-widest text-neutral-600 dark:text-neutral-400">Execution Timeline</h3>
-             <span className="text-[10px] text-neutral-500 font-mono">STEP {activeIndex + 1} / {historyLength}</span>
+             <div className="flex items-center gap-3">
+               <span className="text-[10px] text-neutral-500 font-mono">STEP {activeIndex + 1} / {historyLength}</span>
+               <button 
+                 onClick={reset}
+                 disabled={historyLength === 0}
+                 className={`flex items-center justify-center p-1 rounded transition-colors ${
+                   historyLength === 0 
+                     ? 'text-neutral-300 dark:text-[#333333] cursor-not-allowed' 
+                     : 'text-neutral-500 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-200 dark:hover:bg-[#222222]'
+                 }`}
+                 title="Clear Timeline"
+               >
+                 <Trash2 size={14} />
+               </button>
+             </div>
            </div>
            <div className="flex-1 overflow-x-auto custom-scrollbar flex items-center px-4">
               {historyLength === 0 ? (

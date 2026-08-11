@@ -89,6 +89,27 @@ export class ASTEvaluator {
         return yield* this.evaluateCallExpression(node);
       case 'BinaryExpression':
         return yield* this.evaluateBinaryExpression(node);
+      case 'AssignmentExpression': {
+        const rightValue = yield* this.evaluate(node.right);
+        if (node.left.type === 'Identifier') {
+          if (!this.currentEnv.assign(node.left.name, rightValue)) {
+            throw new ReferenceError(`${node.left.name} is not defined`);
+          }
+        } else if (node.left.type === 'MemberExpression') {
+           const obj = yield* this.evaluate(node.left.object);
+           const propName = node.left.computed 
+               ? yield* this.evaluate(node.left.property)
+               : (node.left.property.type === 'Identifier' ? node.left.property.name : String(yield* this.evaluate(node.left.property)));
+               
+           if (obj === undefined || obj === null) {
+              throw new TypeError(`Cannot set properties of ${obj} (setting '${propName}')`);
+           }
+           obj[propName] = rightValue;
+        } else {
+           throw new Error(`Unsupported assignment target: ${node.left.type}`);
+        }
+        return rightValue;
+      }
       case 'Identifier':
         return this.currentEnv.lookup(node.name);
       case 'NumericLiteral':
@@ -126,7 +147,7 @@ export class ASTEvaluator {
           return yield* this.evaluate(node.alternate);
         }
         return undefined;
-      case 'MemberExpression':
+      case 'MemberExpression': {
         if (node.object.type === 'Identifier') {
            if (node.object.name === 'console' && node.property.type === 'Identifier') {
               return `console.${node.property.name}`;
@@ -143,7 +164,33 @@ export class ASTEvaluator {
               return 'Promise.resolve.then';
            }
         }
-        throw new Error(`Unsupported Feature: Objects and properties are not fully supported yet.`);
+        
+        // Actual Object Property Access
+        const obj = yield* this.evaluate(node.object);
+        const propName = node.computed 
+            ? yield* this.evaluate(node.property) 
+            : (node.property.type === 'Identifier' ? node.property.name : String(yield* this.evaluate(node.property)));
+            
+        if (obj === undefined || obj === null) {
+            throw new TypeError(`Cannot read properties of ${obj} (reading '${propName}')`);
+        }
+        return obj[propName];
+      }
+      case 'ObjectExpression': {
+        const obj: any = {};
+        for (const prop of node.properties) {
+          if (prop.type === 'ObjectProperty') {
+             const key = prop.computed 
+                 ? yield* this.evaluate(prop.key)
+                 : (prop.key.type === 'Identifier' ? prop.key.name : (prop.key.type === 'StringLiteral' ? prop.key.value : String(yield* this.evaluate(prop.key))));
+             const val = yield* this.evaluate(prop.value);
+             obj[key] = val;
+          } else {
+             throw new Error(`Unsupported object property type: ${prop.type}`);
+          }
+        }
+        return obj;
+      }
       default:
         throw new Error(`Unsupported Feature: This syntax (${node.type}) is not yet supported by the simulator.`);
     }

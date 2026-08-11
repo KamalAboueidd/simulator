@@ -23,6 +23,11 @@ export default function PageTransition({ children }: { children: React.ReactNode
     setIsLoading(true);
     const timer = setTimeout(() => {
       setIsLoading(false);
+      // Scroll to top smoothly AFTER the page content is revealed
+      if (typeof window !== 'undefined') {
+        // Use a tiny delay to ensure DOM has updated before scrolling
+        setTimeout(() => window.scrollTo({ top: 0, behavior: 'smooth' }), 50);
+      }
     }, 1200); // 1.2 seconds delay
 
     return () => clearTimeout(timer);
