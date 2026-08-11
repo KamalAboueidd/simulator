@@ -39,7 +39,7 @@ export function useJSEngine(initialCode: string = '') {
     engineRef.current = new SimulationEngine((e: WebWorkerEvent) => {
       const { type, event, snapshot, error } = e;
 
-      if (type === 'ERROR' || type === 'RUNTIME_ERROR') {
+      if (type === 'ERROR') {
         setError(error || 'An error occurred during execution');
         setIsRunning(false);
         setIsSimulationDone(true);
@@ -146,10 +146,6 @@ export function useJSEngine(initialCode: string = '') {
   const canStepBackward = history.length > 0 && activeIndex > 0;
   const canStepForward = (history.length > 0 && activeIndex < history.length - 1) || (!isSimulationDone && history.length > 0);
 
-  const clearLogs = useCallback(() => {
-    setLogs([]);
-  }, []);
-
   return {
     // Spread the active snapshot for easy access by the UI
     ...currentState,
@@ -171,7 +167,6 @@ export function useJSEngine(initialCode: string = '') {
     nextStep,
     prevStep,
     jumpToStep,
-    reset,
-    clearLogs
+    reset
   };
 }

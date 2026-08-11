@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import CallStackVisualizer from '@/components/visualizer/CallStackVisualizer';
 import MemoryHeapVisualizer from '@/components/visualizer/MemoryHeapVisualizer';
 import EventLoopVisualizer from '@/components/visualizer/EventLoopVisualizer';
+import WebAPIsVisualizer from '@/components/visualizer/WebAPIsVisualizer';
 import ConsoleOutput from '@/components/visualizer/ConsoleOutput';
 import { CallStackFrame, MemoryHeapItem, QueuedTask, WebAPITimer } from '@/types/engine';
 
@@ -37,7 +38,12 @@ export default function VisualizerDrawer({ callStack, memoryHeap, macrotasks = [
             {activeTabMobile === 'console' && <ConsoleOutput logs={logs} error={error} />}
             {activeTabMobile === 'stack' && <CallStackVisualizer callStack={callStack} />}
             {activeTabMobile === 'memory' && <MemoryHeapVisualizer memoryHeap={memoryHeap} />}
-            {activeTabMobile === 'queues' && <EventLoopVisualizer macrotasks={macrotasks} microtasks={microtasks} webAPIs={webAPIs} />}
+            {activeTabMobile === 'queues' && (
+              <div className="flex flex-col gap-2 h-full">
+                <WebAPIsVisualizer webAPIs={webAPIs} />
+                <EventLoopVisualizer macrotasks={macrotasks} microtasks={microtasks} />
+              </div>
+            )}
           </div>
         </div>
       </div>
@@ -61,7 +67,12 @@ export default function VisualizerDrawer({ callStack, memoryHeap, macrotasks = [
           <div className="flex-1 min-h-0 p-4">
             {activeTabBottom === 'stack' && <CallStackVisualizer callStack={callStack} />}
             {activeTabBottom === 'memory' && <MemoryHeapVisualizer memoryHeap={memoryHeap} />}
-            {activeTabBottom === 'queues' && <EventLoopVisualizer macrotasks={macrotasks} microtasks={microtasks} webAPIs={webAPIs} />}
+            {activeTabBottom === 'queues' && (
+              <div className="flex flex-col gap-4 h-full">
+                <WebAPIsVisualizer webAPIs={webAPIs} />
+                <EventLoopVisualizer macrotasks={macrotasks} microtasks={microtasks} />
+              </div>
+            )}
           </div>
         </div>
       </div>

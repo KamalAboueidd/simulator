@@ -34,7 +34,7 @@ console.log('End');
 `;
 
 export default function DashboardPage() {
-  const { code, setCode, runCode, debugCode, isRunning, callStack, memoryHeap, macrotaskQueue, microtaskQueue, virtualTime, webAPIs, logs, error, reset, nextStep, prevStep, jumpToStep, canStepBackward, canStepForward, currentLoc, historyLength, activeIndex, history, clearLogs } = useJSEngine(DEFAULT_CODE);
+  const { code, setCode, runCode, debugCode, isRunning, callStack, memoryHeap, macrotaskQueue, microtaskQueue, virtualTime, webAPIs, logs, error, reset, nextStep, prevStep, jumpToStep, canStepBackward, canStepForward, currentLoc, historyLength, activeIndex, history } = useJSEngine(DEFAULT_CODE);
 
 
   return (
@@ -95,7 +95,7 @@ export default function DashboardPage() {
                  <h3 className="text-xs font-semibold uppercase tracking-widest text-neutral-600 dark:text-neutral-400">Console Output</h3>
                </div>
                <div className="flex-1 overflow-y-auto min-h-0">
-                 <ConsoleOutput logs={logs} error={error} onClear={clearLogs} />
+                 <ConsoleOutput logs={logs} error={error} />
                </div>
              </div>
            </div>

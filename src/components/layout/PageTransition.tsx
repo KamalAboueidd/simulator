@@ -1,27 +1,38 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Suspense, useCallback } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { Loader2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
-export default function PageTransition({ children }: { children: React.ReactNode }) {
+function RouteChangeTracker({ onStart }: { onStart: () => void }) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const [isLoading, setIsLoading] = useState(true); // Initial load is true
 
   useEffect(() => {
-    // Whenever pathname or searchParams change, trigger the loader
+    onStart();
+  }, [pathname, searchParams, onStart]);
+
+  return null;
+}
+
+export default function PageTransition({ children }: { children: React.ReactNode }) {
+  const [isLoading, setIsLoading] = useState(true); // Initial load is true
+
+  const handleRouteChange = useCallback(() => {
     setIsLoading(true);
     const timer = setTimeout(() => {
       setIsLoading(false);
     }, 1200); // 1.2 seconds delay
 
     return () => clearTimeout(timer);
-  }, [pathname, searchParams]);
+  }, []);
 
   return (
     <>
+      <Suspense fallback={null}>
+        <RouteChangeTracker onStart={handleRouteChange} />
+      </Suspense>
       <AnimatePresence>
         {isLoading && (
           <motion.div
