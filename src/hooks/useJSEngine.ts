@@ -2,7 +2,7 @@ import { useState, useCallback, useRef, useEffect } from 'react';
 import { EngineState, RuntimeEvent, WebWorkerEvent } from '../types/engine';
 import { SimulationEngine } from '../engine';
 
-interface EngineHistoryItem {
+export interface EngineHistoryItem {
   event: RuntimeEvent | null;
   snapshot: EngineState;
 }

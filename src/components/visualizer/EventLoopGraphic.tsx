@@ -1,9 +1,10 @@
 import React from 'react';
-import { RuntimeEvent, WebWorkerEvent } from '@/types/engine';
+import { RuntimeEvent } from '@/types/engine';
+import { EngineHistoryItem } from '@/hooks/useJSEngine';
 import { motion } from 'framer-motion';
 
 interface EventLoopGraphicProps {
-  history: WebWorkerEvent[];
+  history: EngineHistoryItem[];
   activeIndex: number;
   callStackLength: number;
 }

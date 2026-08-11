@@ -11,7 +11,7 @@ if (typeof window !== 'undefined' && process.env.NODE_ENV === 'development') {
       return;
     }
     // Suppress Monaco Editor 'Canceled' errors during fast refresh/unmount
-    if (args[0] && typeof args[0] === 'object' && args[0].message === 'Canceled') {
+    if (args[0] && typeof args[0] === 'object' && (args[0] as any).message === 'Canceled') {
       return;
     }
     if (typeof args[0] === 'string' && args[0].includes('Canceled')) {
