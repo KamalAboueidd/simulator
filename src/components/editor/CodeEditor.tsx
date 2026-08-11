@@ -4,13 +4,15 @@ import React from 'react';
 import Editor, { useMonaco } from '@monaco-editor/react';
 import { useTheme } from 'next-themes';
 
+import { SourceLocation } from '@/types/engine';
+
 interface CodeEditorProps {
   value: string;
   onChange: (value: string | undefined) => void;
-  highlightLine?: number | null;
+  highlightLoc?: SourceLocation | null;
 }
 
-export default function CodeEditor({ value, onChange, highlightLine }: CodeEditorProps) {
+export default function CodeEditor({ value, onChange, highlightLoc }: CodeEditorProps) {
   const monaco = useMonaco();
   const { theme } = useTheme();
   const editorRef = React.useRef<any>(null);
@@ -48,25 +50,34 @@ export default function CodeEditor({ value, onChange, highlightLine }: CodeEdito
     if (editorRef.current && monaco) {
       const editor = editorRef.current;
       
-      if (highlightLine) {
+      if (highlightLoc) {
+        // Line-level highlight
+        const lineDeco = {
+          range: new monaco.Range(highlightLoc.line, 1, highlightLoc.line, 1),
+          options: {
+            isWholeLine: true,
+            className: 'bg-emerald-500/10 border-l-2 border-emerald-500',
+          },
+        };
+        
+        // Exact block highlight if endLine/endColumn are present
+        const blockDeco = (highlightLoc.endLine && highlightLoc.endColumn) ? {
+          range: new monaco.Range(highlightLoc.line, highlightLoc.column + 1, highlightLoc.endLine, highlightLoc.endColumn + 1),
+          options: {
+            className: 'bg-emerald-500/30 rounded-sm',
+          },
+        } : null;
+
         decorationsRef.current = editor.deltaDecorations(
           decorationsRef.current,
-          [
-            {
-              range: new monaco.Range(highlightLine, 1, highlightLine, 1),
-              options: {
-                isWholeLine: true,
-                className: 'bg-emerald-500/20 border-l-2 border-emerald-500',
-              },
-            },
-          ]
+          blockDeco ? [lineDeco, blockDeco] : [lineDeco]
         );
-        editor.revealLineInCenterIfOutsideViewport(highlightLine);
+        editor.revealLineInCenterIfOutsideViewport(highlightLoc.line);
       } else {
         decorationsRef.current = editor.deltaDecorations(decorationsRef.current, []);
       }
     }
-  }, [highlightLine, monaco]);
+  }, [highlightLoc, monaco]);
 
   return (
     <div className="h-full w-full rounded-md overflow-hidden border border-[#222222]">

@@ -78,8 +78,8 @@ export default function Sidebar() {
     <aside className="relative w-full md:w-64 bg-white dark:bg-[#000000] flex flex-col shrink-0 border-b md:border-b-0 md:border-r border-neutral-200 dark:border-[#111111] z-50">
       <div className="px-4 h-14 flex items-center justify-between border-b border-transparent relative z-[70] bg-white dark:bg-[#000000]">
         <Link href="/" className="flex items-center gap-2 text-[14px] font-semibold tracking-tight text-neutral-900 dark:text-[#eaeaea] hover:opacity-80 transition-opacity">
-          <div className="relative w-6 h-6 flex items-center justify-center rounded-full overflow-hidden border border-neutral-200 dark:border-[#333333] shadow-sm">
-            <Image src="/logo.png" alt="JS-Mastery Logo" fill className="object-cover" />
+          <div className="relative w-8 h-8 rounded overflow-hidden shadow-sm border border-[#333333]">
+            <Image src="/logo.png" alt="JS-Mastery Logo" fill sizes="32px" className="object-cover" />
           </div>
           JS Engine
         </Link>

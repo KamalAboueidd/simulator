@@ -27,7 +27,7 @@ export default function Navbar() {
           <div className="flex items-center gap-6">
             <Link href="/" className="flex items-center gap-2 transition-opacity hover:opacity-80">
               <div className="relative w-7 h-7 flex items-center justify-center rounded-full overflow-hidden border border-[#333333] shadow-sm">
-                <Image src="/logo.png" alt="JS-Mastery Logo" fill className="object-cover" />
+                <Image src="/logo.png" alt="JS-Mastery Logo" fill sizes="32px" className="object-cover" />
               </div>
               <span className={`font-bold text-sm tracking-tight ${isLanding ? 'text-[#eaeaea]' : 'text-neutral-900 dark:text-[#eaeaea]'}`}>JS-Mastery</span>
             </Link>

@@ -2,11 +2,10 @@
 
 import React, { useState, useEffect, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { useJSEngine } from '@/hooks/useJSEngine';
 import DynamicEditor from '@/components/editor/DynamicEditor';
 import ControlBar from '@/components/visualizer/ControlBar';
 import DocumentationPanel from '@/components/dashboard/DocumentationPanel';
-import VisualizerDrawer from '@/components/dashboard/VisualizerDrawer';
+import ConsoleOutput from '@/components/visualizer/ConsoleOutput';
 import { motion, AnimatePresence } from 'framer-motion';
 
 const defaultCode = `// JS-Mastery Module
@@ -25,10 +24,44 @@ main();`;
 function DashboardContent() {
   const [code, setCode] = useState(defaultCode);
   const [isEditorOpen, setIsEditorOpen] = useState(false);
+  const [logs, setLogs] = useState<string[]>([]);
+  const [error, setError] = useState<string | null>(null);
   const searchParams = useSearchParams();
   const moduleParam = searchParams.get('module') || 'context';
-  
-  const { runCode, debugCode, nextStep, reset, isRunning, callStack, memoryHeap, error, logs = [], currentLine } = useJSEngine();
+
+  const runNativeCode = () => {
+    setLogs([]);
+    setError(null);
+    
+    const mockConsole = {
+      ...console,
+      log: (...args: any[]) => {
+        const msg = args.map(a => typeof a === 'object' ? JSON.stringify(a) : String(a)).join(' ');
+        setLogs(prev => [...prev, msg]);
+      },
+      error: (...args: any[]) => {
+        const msg = args.map(a => typeof a === 'object' ? JSON.stringify(a) : String(a)).join(' ');
+        setLogs(prev => [...prev, `[Error] ${msg}`]);
+      },
+      warn: (...args: any[]) => {
+        const msg = args.map(a => typeof a === 'object' ? JSON.stringify(a) : String(a)).join(' ');
+        setLogs(prev => [...prev, `[Warn] ${msg}`]);
+      }
+    };
+
+    try {
+      const execute = new Function('console', code);
+      execute(mockConsole);
+    } catch (err: any) {
+      setError(err.toString());
+    }
+  };
+
+  const reset = () => {
+    setCode(defaultCode);
+    setLogs([]);
+    setError(null);
+  };
 
   // Reset editor state when switching modules
   useEffect(() => {
@@ -54,10 +87,8 @@ function DashboardContent() {
         {isEditorOpen && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
             <ControlBar 
-              isRunning={isRunning} 
-              onRun={() => runCode(code)} 
-              onDebug={() => debugCode(code)}
-              onStep={nextStep} 
+              isRunning={false} 
+              onRun={runNativeCode} 
               onReset={reset} 
             />
           </motion.div>
@@ -92,17 +123,12 @@ function DashboardContent() {
                 <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
               </button>
 
-              <div className="min-h-[50vh] md:min-h-0 md:flex-1 shrink-0 relative pt-12 p-4 flex flex-col">
-                <DynamicEditor value={code} onChange={(val) => setCode(val || '')} highlightLine={currentLine} />
+              <div className="min-h-[50vh] md:min-h-0 md:flex-[2] shrink-0 relative pt-12 p-4 flex flex-col">
+                <DynamicEditor value={code} onChange={(val) => setCode(val || '')} />
               </div>
 
-              <div className="min-h-[50vh] md:min-h-0 md:flex-1 shrink-0 border-t border-neutral-200 dark:border-[#222222] flex flex-col">
-                <VisualizerDrawer 
-                  callStack={callStack} 
-                  memoryHeap={memoryHeap} 
-                  logs={logs} 
-                  error={error} 
-                />
+              <div className="min-h-[50vh] md:min-h-0 md:flex-[1] shrink-0 border-t border-neutral-200 dark:border-[#222222] flex flex-col p-4">
+                <ConsoleOutput logs={logs} error={error} />
               </div>
             </motion.div>
           )}

@@ -29,6 +29,7 @@ export default function CallStackVisualizer({ callStack }: CallStackVisualizerPr
           {callStack.map((frame, index) => (
             <motion.div
               key={frame.id}
+              layoutId={frame.id}
               layout
               initial={{ opacity: 0, y: 20, scale: 0.95 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -47,12 +48,26 @@ export default function CallStackVisualizer({ callStack }: CallStackVisualizerPr
                 <div className="mt-2 pt-2 border-t border-[#222222]">
                   <div className="text-[10px] text-[#888888] uppercase mb-1">Scope</div>
                   <div className="space-y-1">
-                    {Object.entries(frame.scope).map(([key, value]) => (
-                      <div key={key} className="flex justify-between text-xs font-mono">
-                        <span className="text-emerald-400">{key}</span>
-                        <span className="text-[#888888]">{JSON.stringify(value)}</span>
-                      </div>
-                    ))}
+                    {Object.entries(frame.scope).map(([key, value]) => {
+                      let displayValue = 'undefined';
+                      try {
+                        if (typeof value === 'function') displayValue = '[Function]';
+                        else if (value && typeof value === 'object') {
+                          if (value.type === 'function') displayValue = '[Function]';
+                          else displayValue = '[Object]';
+                        }
+                        else displayValue = String(value);
+                      } catch (e) {
+                        displayValue = '[Unknown]';
+                      }
+                      
+                      return (
+                        <div key={key} className="flex justify-between text-xs font-mono">
+                          <span className="text-emerald-400">{key}</span>
+                          <span className="text-[#888888]">{displayValue}</span>
+                        </div>
+                      );
+                    })}
                   </div>
                 </div>
               )}

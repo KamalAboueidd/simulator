@@ -1,113 +1,165 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
-import { EngineState, WebWorkerEvent } from '@/types/engine';
+import { useState, useCallback, useRef, useEffect } from 'react';
+import { EngineState, RuntimeEvent, WebWorkerEvent } from '../types/engine';
+import { SimulationEngine } from '../engine';
 
-const initialState: EngineState = {
+interface EngineHistoryItem {
+  event: RuntimeEvent | null;
+  snapshot: EngineState;
+}
+
+const initialSnapshot: EngineState = {
   code: '',
   callStack: [],
   memoryHeap: [],
   executionContexts: [],
-  currentStep: 0,
-  currentLine: null,
+  macrotaskQueue: [],
+  microtaskQueue: [],
+  webAPIs: [],
+  virtualTime: 0,
+  currentLoc: null,
   isRunning: false,
+  status: 'idle',
   error: null,
   logs: [],
 };
 
 export function useJSEngine(initialCode: string = '') {
-  const [state, setState] = useState<EngineState>({ ...initialState, code: initialCode });
-  const workerRef = useRef<Worker | null>(null);
+  const [code, setCode] = useState(initialCode);
+  
+  const [history, setHistory] = useState<EngineHistoryItem[]>([]);
+  const [activeIndex, setActiveIndex] = useState<number>(-1);
+  const [isRunning, setIsRunning] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  const setupWorker = useCallback(() => {
-    const worker = new Worker(new URL('../workers/engine.worker.ts', import.meta.url));
-
-    worker.onmessage = (event: MessageEvent<WebWorkerEvent>) => {
-      const { type, payload, error } = event.data;
-
-      switch (type) {
-        case 'INIT':
-          setState((prev) => ({ ...prev, isRunning: true, error: null, currentStep: 0 }));
-          break;
-        case 'STEP':
-          setState((prev) => ({
-            ...prev,
-            currentStep: payload.step,
-            currentLine: payload.line
-          }));
-          break;
-        case 'CALL_STACK_UPDATE':
-          setState((prev) => ({ ...prev, callStack: payload.callStack }));
-          break;
-        case 'HEAP_UPDATE':
-          setState((prev) => ({ ...prev, memoryHeap: payload.memoryHeap }));
-          break;
-        case 'LOGS_UPDATE':
-          setState((prev) => ({ ...prev, logs: [...prev.logs, ...payload.logs] }));
-          break;
-        case 'COMPLETE':
-          setState((prev) => ({ ...prev, isRunning: false }));
-          break;
-        case 'ERROR':
-          setState((prev) => ({ ...prev, isRunning: false, error: error || 'Unknown execution error' }));
-          break;
-      }
-    };
-
-    worker.onerror = (error) => {
-      setState((prev) => ({ ...prev, isRunning: false, error: error.message }));
-    };
-
-    return worker;
-  }, []);
+  const engineRef = useRef<SimulationEngine | null>(null);
 
   useEffect(() => {
-    workerRef.current = setupWorker();
+    // Instantiate engine directly on the client side
+    engineRef.current = new SimulationEngine((e: WebWorkerEvent) => {
+      const { type, event, snapshot, error } = e;
+
+      if (type === 'ERROR') {
+        setIsRunning(false);
+        setError(error || 'Unknown error');
+        return;
+      }
+
+      if (type === 'INIT_SUCCESS') {
+        setIsRunning(false);
+        setError(null);
+        setHistory([]);
+        setActiveIndex(-1);
+        return;
+      }
+
+      if (type === 'ENGINE_UPDATE' && snapshot && event) {
+        setHistory((prev) => [...prev, { event, snapshot }]);
+        // Always snap to latest when running
+        setActiveIndex((prev) => prev + 1);
+      }
+
+      if (type === 'COMPLETE') {
+        setIsRunning(false);
+      }
+    });
 
     return () => {
-      if (workerRef.current) {
-        workerRef.current.terminate();
-        workerRef.current = null;
-      }
+      engineRef.current = null;
     };
-  }, [setupWorker]);
+  }, []);
 
-  const runCode = useCallback((code: string) => {
-    setState({ ...initialState, code, isRunning: true });
-    if (workerRef.current) {
-      workerRef.current.postMessage({ action: 'RUN', payload: { code } });
+  const runCode = useCallback((source: string, animate: boolean = true) => {
+    if (engineRef.current) {
+      engineRef.current.init(source);
+      // Generate all history synchronously in the background (main thread still, but fast)
+      engineRef.current.run();
+      
+      if (animate) {
+        // Start playback from step 0
+        setActiveIndex(0);
+        setIsRunning(true);
+      } else {
+        setIsRunning(false);
+      }
     }
   }, []);
 
-  const debugCode = useCallback((code: string) => {
-    setState({ ...initialState, code, isRunning: true });
-    if (workerRef.current) {
-      workerRef.current.postMessage({ action: 'INIT', payload: { code } });
+  // Playback effect
+  useEffect(() => {
+    let timer: NodeJS.Timeout;
+    if (isRunning && activeIndex < history.length - 1) {
+      timer = setTimeout(() => {
+        setActiveIndex(prev => prev + 1);
+      }, 500); // 500ms per step
+    } else if (isRunning && activeIndex >= history.length - 1) {
+      setIsRunning(false); // Stop playback when done
+    }
+    return () => clearTimeout(timer);
+  }, [isRunning, activeIndex, history.length]);
+
+  const debugCode = useCallback((source: string) => {
+    if (engineRef.current) {
+      engineRef.current.init(source);
+      engineRef.current.step(); // Execute first step
     }
   }, []);
 
   const nextStep = useCallback(() => {
-    if (state.isRunning && workerRef.current) {
-      workerRef.current.postMessage({ action: 'STEP' });
+    // If we are time-traveling, just move forward in history without calling engine
+    if (activeIndex < history.length - 1) {
+       setActiveIndex(prev => prev + 1);
+       return;
     }
-  }, [state.isRunning]);
+    // Otherwise, ask engine for next step
+    if (engineRef.current) {
+      engineRef.current.step();
+    }
+  }, [activeIndex, history.length]);
+
+  const prevStep = useCallback(() => {
+    if (activeIndex > 0) {
+      setActiveIndex(prev => prev - 1);
+    }
+  }, [activeIndex]);
+
+  const jumpToStep = useCallback((index: number) => {
+    if (index >= 0 && index < history.length) {
+      setActiveIndex(index);
+    }
+  }, [history.length]);
 
   const reset = useCallback(() => {
-    setState(initialState);
-    if (workerRef.current) {
-      workerRef.current.terminate();
-    }
-    workerRef.current = setupWorker();
-  }, [setupWorker]);
-
-  const setCode = useCallback((newCode: string) => {
-    setState((prev) => ({ ...prev, code: newCode }));
+    setIsRunning(false);
+    setError(null);
+    setHistory([]);
+    setActiveIndex(-1);
   }, []);
 
+  const currentState = activeIndex >= 0 && activeIndex < history.length 
+    ? history[activeIndex].snapshot 
+    : initialSnapshot;
+
   return {
-    ...state,
+    // Spread the active snapshot for easy access by the UI
+    ...currentState,
+    
+    code,
     setCode,
     runCode,
     debugCode,
+    isRunning,
+    
+    // Time travel
+    history,
+    historyLength: history.length,
+    activeIndex,
+    canStepBackward: activeIndex > 0,
+    canStepForward: isRunning || activeIndex < history.length - 1,
+    
+    // Methods
     nextStep,
+    prevStep,
+    jumpToStep,
     reset,
   };
 }
