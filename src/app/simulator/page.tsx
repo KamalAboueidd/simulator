@@ -38,6 +38,13 @@ console.log('End');
 export default function DashboardPage() {
   const { code, setCode, runCode, debugCode, isRunning, callStack, memoryHeap, macrotaskQueue, microtaskQueue, virtualTime, webAPIs, logs, error, reset, nextStep, prevStep, jumpToStep, canStepBackward, canStepForward, currentLoc, historyLength, activeIndex, history } = useJSEngine(DEFAULT_CODE);
 
+  React.useEffect(() => {
+    const mainElement = document.querySelector('main');
+    if (mainElement) {
+      mainElement.scrollTo({ top: 0, behavior: 'instant' });
+    }
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, []);
 
   return (
     <div className="flex flex-col h-screen w-full bg-neutral-100 dark:bg-[#050505] text-neutral-900 dark:text-neutral-100 font-sans overflow-hidden">

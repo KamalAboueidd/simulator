@@ -24,7 +24,7 @@ const initialSnapshot: EngineState = {
 };
 
 export function useJSEngine(initialCode: string = '') {
-  const [code, setCode] = useState(initialCode);
+  const [code, setCodeState] = useState(initialCode);
   
   const [history, setHistory] = useState<EngineHistoryItem[]>([]);
   const [activeIndex, setActiveIndex] = useState<number>(-1);
@@ -33,6 +33,21 @@ export function useJSEngine(initialCode: string = '') {
   const [error, setError] = useState<string | null>(null);
 
   const engineRef = useRef<SimulationEngine | null>(null);
+
+  const reset = useCallback(() => {
+    setIsRunning(false);
+    setError(null);
+    setHistory([]);
+    setActiveIndex(-1);
+    setIsSimulationDone(false);
+  }, []);
+
+  const setCode = useCallback((newCode: string) => {
+    setCodeState(newCode);
+    if (isRunning || history.length > 0) {
+      reset();
+    }
+  }, [isRunning, history.length, reset]);
 
   useEffect(() => {
     // Instantiate engine directly on the client side
@@ -130,14 +145,6 @@ export function useJSEngine(initialCode: string = '') {
       setActiveIndex(index);
     }
   }, [history.length]);
-
-  const reset = useCallback(() => {
-    setIsRunning(false);
-    setError(null);
-    setHistory([]);
-    setActiveIndex(-1);
-    setIsSimulationDone(false);
-  }, []);
 
   const currentState = activeIndex >= 0 && activeIndex < history.length 
     ? history[activeIndex].snapshot 
