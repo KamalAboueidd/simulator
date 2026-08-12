@@ -25,7 +25,7 @@ export default function ConsoleOutput({ logs, error, onClear }: ConsoleOutputPro
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [visibleLogs, error]);
+  }, [visibleLogs.length, error]);
 
   const handleClear = () => {
     if (onClear) {

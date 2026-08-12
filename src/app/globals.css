@@ -58,3 +58,11 @@ body {
 ::selection {
   background-color: rgba(125, 125, 125, 0.3);
 }
+
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.hide-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

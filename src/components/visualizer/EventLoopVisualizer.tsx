@@ -16,7 +16,7 @@ export default function EventLoopVisualizer({ macrotasks, microtasks }: EventLoo
           <h3 className="text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider">Microtask Queue</h3>
           <span className="text-[10px] bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 px-2 py-0.5 rounded-full font-medium">Promises</span>
         </div>
-        <div className="flex-1 p-3 overflow-y-auto">
+        <div className="flex-1 p-3 overflow-y-auto hide-scrollbar">
           <div className="flex flex-col gap-2">
             <AnimatePresence>
               {microtasks.length === 0 ? (
@@ -50,7 +50,7 @@ export default function EventLoopVisualizer({ macrotasks, microtasks }: EventLoo
           <h3 className="text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider">Macrotask Queue</h3>
           <span className="text-[10px] bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 px-2 py-0.5 rounded-full font-medium">Timers, I/O</span>
         </div>
-        <div className="flex-1 p-3 overflow-y-auto">
+        <div className="flex-1 p-3 overflow-y-auto hide-scrollbar">
           <div className="flex flex-col gap-2">
             <AnimatePresence>
               {macrotasks.length === 0 ? (

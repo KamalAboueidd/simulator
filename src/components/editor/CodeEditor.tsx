@@ -80,15 +80,7 @@ export default function CodeEditor({ value, onChange, highlightLoc }: CodeEditor
   }, [highlightLoc, monaco]);
 
   return (
-    <div 
-      className="h-full w-full rounded-md overflow-hidden bg-transparent"
-      onKeyDown={(e) => {
-        // Prevent spacebar from bubbling up and scrolling the page
-        if (e.key === ' ' || e.code === 'Space') {
-          e.stopPropagation();
-        }
-      }}
-    >
+    <div className="h-full w-full rounded-md overflow-hidden bg-transparent">
       <Editor
         height="100%"
         defaultLanguage="javascript"

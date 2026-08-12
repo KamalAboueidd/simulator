@@ -17,6 +17,15 @@ if (typeof window !== 'undefined' && process.env.NODE_ENV === 'development') {
     if (typeof args[0] === 'string' && args[0].includes('Canceled')) {
       return;
     }
+    // If the error is a plain object, Next.js overlay shows "[object Object]".
+    // We convert it to an Error with JSON so we can read its contents.
+    if (args[0] && typeof args[0] === 'object' && !(args[0] instanceof Error)) {
+      try {
+        args[0] = new Error('Object Error: ' + JSON.stringify(args[0]));
+      } catch (e) {
+        args[0] = new Error('Object Error (Unserializable)');
+      }
+    }
     orig.apply(console, args);
   };
 }
