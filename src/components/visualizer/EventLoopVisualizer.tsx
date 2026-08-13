@@ -11,9 +11,9 @@ export default function EventLoopVisualizer({ macrotasks, microtasks }: EventLoo
   return (
     <div className="h-full flex flex-col gap-4 overflow-y-auto pr-2 custom-scrollbar pb-6">
       {/* Microtask Queue */}
-      <div className="flex-1 min-h-[150px] flex flex-col border border-neutral-200 dark:border-[#222222] rounded-lg overflow-hidden bg-white dark:bg-[#000000]">
+      <div className="flex-1 flex flex-col border border-neutral-200 dark:border-[#222222] rounded-lg overflow-hidden bg-white dark:bg-[#000000]">
         <div className="bg-neutral-100 dark:bg-[#111111] px-3 py-2 border-b border-neutral-200 dark:border-[#222222] flex justify-between items-center shrink-0">
-          <h3 className="text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider">Microtask Queue</h3>
+          <h3 className="text-xs font-semibold text-neutral-700 dark:text-neutral-300 capitalize tracking-wider">Microtask Queue</h3>
           <span className="text-[10px] bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 px-2 py-0.5 rounded-full font-medium">Promises</span>
         </div>
         <div className="flex-1 p-3 overflow-y-auto hide-scrollbar">
@@ -45,9 +45,9 @@ export default function EventLoopVisualizer({ macrotasks, microtasks }: EventLoo
       </div>
 
       {/* Macrotask Queue */}
-      <div className="flex-1 min-h-[150px] flex flex-col border border-neutral-200 dark:border-[#222222] rounded-lg overflow-hidden bg-white dark:bg-[#000000]">
+      <div className="flex-1 flex flex-col border border-neutral-200 dark:border-[#222222] rounded-lg overflow-hidden bg-white dark:bg-[#000000]">
         <div className="bg-neutral-100 dark:bg-[#111111] px-3 py-2 border-b border-neutral-200 dark:border-[#222222] flex justify-between items-center shrink-0">
-          <h3 className="text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider">Macrotask Queue</h3>
+          <h3 className="text-xs font-semibold text-neutral-700 dark:text-neutral-300 capitalize tracking-wider">Macrotask Queue</h3>
           <span className="text-[10px] bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 px-2 py-0.5 rounded-full font-medium">Timers, I/O</span>
         </div>
         <div className="flex-1 p-3 overflow-y-auto hide-scrollbar">

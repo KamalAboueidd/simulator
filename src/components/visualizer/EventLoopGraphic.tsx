@@ -42,7 +42,7 @@ export default function EventLoopGraphic({ history, activeIndex, callStackLength
   else if (status === 'COMPLETE') statusText = 'Execution\nComplete';
 
   return (
-    <div className="flex-[1] bg-white dark:bg-[#000000] border border-neutral-200 dark:border-[#222222] rounded-xl overflow-hidden shadow-sm flex flex-col items-center justify-center p-4 min-h-[160px]">
+    <div className="flex items-center justify-center p-2">
       <div className="relative w-28 h-28 flex items-center justify-center">
          {/* Dashed spinning border */}
          <div 
@@ -65,7 +65,7 @@ export default function EventLoopGraphic({ history, activeIndex, callStackLength
 
          {/* Center Text */}
          <div className="absolute inset-2 rounded-full bg-white dark:bg-[#0a0a0a] z-0 flex items-center justify-center shadow-inner border border-neutral-100 dark:border-transparent">
-            <span className={`text-[10px] font-bold uppercase text-center z-10 transition-colors ${
+            <span className={`text-[10px] font-bold capitalize text-center z-10 transition-colors ${
               isActive ? 'text-emerald-600 dark:text-emerald-400' : isComplete ? 'text-neutral-400 dark:text-neutral-500' : 'text-emerald-700/70 dark:text-emerald-600/70'
             }`}>
               {statusText.split('\n').map((line, i) => (

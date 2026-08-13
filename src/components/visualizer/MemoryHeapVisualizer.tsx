@@ -10,9 +10,9 @@ interface MemoryHeapVisualizerProps {
 
 export default function MemoryHeapVisualizer({ memoryHeap }: MemoryHeapVisualizerProps) {
   return (
-    <div className="shrink-0 h-[220px] bg-white dark:bg-[#000000] border border-neutral-200 dark:border-[#222222] rounded-xl overflow-hidden shadow-sm flex flex-col">
+    <div className="shrink-0 h-[175px] bg-white dark:bg-[#000000] border border-neutral-200 dark:border-[#222222] rounded-xl overflow-hidden shadow-sm flex flex-col">
       <div className="bg-neutral-100 dark:bg-[#111111] px-4 py-2 border-b border-neutral-200 dark:border-[#222222] shrink-0">
-        <h3 className="text-xs font-semibold uppercase tracking-widest text-neutral-600 dark:text-neutral-400">Memory Heap</h3>
+        <h3 className="text-xs font-semibold capitalize tracking-widest text-neutral-600 dark:text-neutral-400">Memory Heap</h3>
       </div>
       <div className="flex-1 p-3 overflow-y-auto min-h-0">
         <AnimatePresence mode="popLayout">

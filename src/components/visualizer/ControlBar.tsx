@@ -27,9 +27,9 @@ export default function ControlBar({ isRunning, virtualTime, canStepBackward, ca
       <button
         onClick={onRun}
         disabled={isRunning}
-        className="flex items-center space-x-1.5 md:space-x-2 px-3 md:px-4 py-1.5 bg-emerald-600 text-white font-medium text-xs md:text-sm rounded cursor-pointer hover:bg-emerald-500 hover:scale-[1.02] active:scale-[0.98] transition-all duration-150 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 whitespace-nowrap shadow-sm"
+        className="flex items-center space-x-1 md:space-x-1.5 px-2.5 md:px-3 py-1 bg-emerald-600 text-white font-medium text-[10px] md:text-xs rounded cursor-pointer hover:bg-emerald-500 hover:scale-[1.02] active:scale-[0.98] transition-all duration-150 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 whitespace-nowrap shadow-sm"
       >
-        <Play size={14} className="md:w-4 md:h-4" fill="currentColor" />
+        <Play size={12} className="md:w-3.5 md:h-3.5" fill="currentColor" />
         <span>Run</span>
       </button>
 
@@ -37,9 +37,9 @@ export default function ControlBar({ isRunning, virtualTime, canStepBackward, ca
         <button
           onClick={onDebug}
           disabled={isRunning}
-          className="flex items-center space-x-1.5 md:space-x-2 px-3 md:px-4 py-1.5 bg-white dark:bg-white text-neutral-900 dark:text-black border border-neutral-200 dark:border-transparent font-medium text-xs md:text-sm rounded cursor-pointer hover:bg-neutral-100 dark:hover:bg-neutral-200 hover:scale-[1.02] active:scale-[0.98] transition-all duration-150 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 whitespace-nowrap shadow-sm"
+          className="flex items-center space-x-1 md:space-x-1.5 px-2.5 md:px-3 py-1 bg-white dark:bg-white text-neutral-900 dark:text-black border border-neutral-200 dark:border-transparent font-medium text-[10px] md:text-xs rounded cursor-pointer hover:bg-neutral-100 dark:hover:bg-neutral-200 hover:scale-[1.02] active:scale-[0.98] transition-all duration-150 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 whitespace-nowrap shadow-sm"
         >
-          <Activity size={14} className="md:w-4 md:h-4" />
+          <Activity size={12} className="md:w-3.5 md:h-3.5" />
           <span>Debug</span>
         </button>
       )}
@@ -48,9 +48,9 @@ export default function ControlBar({ isRunning, virtualTime, canStepBackward, ca
         <button
           onClick={onPrevStep}
           disabled={!canStepBackward}
-          className="flex items-center space-x-1.5 md:space-x-2 px-3 md:px-4 py-1.5 bg-white dark:bg-[#111111] border border-neutral-200 dark:border-[#222222] text-neutral-700 dark:text-white font-medium text-xs md:text-sm rounded cursor-pointer hover:bg-neutral-50 dark:hover:bg-[#222222] hover:scale-[1.02] active:scale-[0.98] transition-all duration-150 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 whitespace-nowrap shadow-sm"
+          className="flex items-center space-x-1 md:space-x-1.5 px-2.5 md:px-3 py-1 bg-white dark:bg-[#111111] border border-neutral-200 dark:border-[#222222] text-neutral-700 dark:text-white font-medium text-[10px] md:text-xs rounded cursor-pointer hover:bg-neutral-50 dark:hover:bg-[#222222] hover:scale-[1.02] active:scale-[0.98] transition-all duration-150 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 whitespace-nowrap shadow-sm"
         >
-          <StepBack size={14} className="md:w-4 md:h-4" />
+          <StepBack size={12} className="md:w-3.5 md:h-3.5" />
           <span className="hidden sm:inline">Prev</span>
         </button>
       )}
@@ -59,18 +59,18 @@ export default function ControlBar({ isRunning, virtualTime, canStepBackward, ca
         <button
           onClick={onStep}
           disabled={canStepForward === false}
-          className="flex items-center space-x-1.5 md:space-x-2 px-3 md:px-4 py-1.5 bg-white dark:bg-[#111111] border border-neutral-200 dark:border-[#222222] text-neutral-700 dark:text-white font-medium text-xs md:text-sm rounded cursor-pointer hover:bg-neutral-50 dark:hover:bg-[#222222] hover:scale-[1.02] active:scale-[0.98] transition-all duration-150 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 whitespace-nowrap shadow-sm"
+          className="flex items-center space-x-1 md:space-x-1.5 px-2.5 md:px-3 py-1 bg-white dark:bg-[#111111] border border-neutral-200 dark:border-[#222222] text-neutral-700 dark:text-white font-medium text-[10px] md:text-xs rounded cursor-pointer hover:bg-neutral-50 dark:hover:bg-[#222222] hover:scale-[1.02] active:scale-[0.98] transition-all duration-150 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 whitespace-nowrap shadow-sm"
         >
-          <StepForward size={14} className="md:w-4 md:h-4" />
+          <StepForward size={12} className="md:w-3.5 md:h-3.5" />
           <span className="hidden sm:inline">Step</span>
         </button>
       )}
 
       <button
         onClick={onReset}
-        className="flex items-center space-x-1.5 md:space-x-2 px-3 md:px-4 py-1.5 bg-transparent text-neutral-500 dark:text-[#888888] hover:text-neutral-900 dark:hover:text-white font-medium text-xs md:text-sm rounded cursor-pointer hover:bg-neutral-200/50 dark:hover:bg-transparent hover:scale-[1.02] active:scale-[0.98] transition-all duration-150 whitespace-nowrap"
+        className="flex items-center space-x-1 md:space-x-1.5 px-2.5 md:px-3 py-1 bg-transparent text-neutral-500 dark:text-[#888888] hover:text-neutral-900 dark:hover:text-white font-medium text-[10px] md:text-xs rounded cursor-pointer hover:bg-neutral-200/50 dark:hover:bg-transparent hover:scale-[1.02] active:scale-[0.98] transition-all duration-150 whitespace-nowrap"
       >
-        <RotateCcw size={14} className="md:w-4 md:h-4" />
+        <RotateCcw size={12} className="md:w-3.5 md:h-3.5" />
         <span className="hidden sm:inline">Reset</span>
       </button>
     </div>

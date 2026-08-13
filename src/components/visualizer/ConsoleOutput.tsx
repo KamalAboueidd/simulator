@@ -38,7 +38,7 @@ export default function ConsoleOutput({ logs, error, onClear }: ConsoleOutputPro
   return (
     <div className="flex-1 bg-white dark:bg-[#000000] border border-neutral-200 dark:border-[#222222] rounded-xl overflow-hidden shadow-sm flex flex-col min-h-0 font-mono">
       <div className="bg-neutral-100 dark:bg-[#111111] px-4 py-2 border-b border-neutral-200 dark:border-[#222222] shrink-0 flex justify-between items-center">
-        <h3 className="text-xs font-semibold uppercase tracking-widest text-neutral-600 dark:text-neutral-400">Console Output</h3>
+        <h3 className="text-xs font-semibold capitalize tracking-widest text-neutral-600 dark:text-neutral-400">Console Output</h3>
         <button 
           onClick={handleClear}
           disabled={isEmpty}
