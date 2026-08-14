@@ -131,5 +131,6 @@ export function createMocks(engineApi: any) {
     setTimeout: setTimeoutMock,
     clearTimeout: clearTimeoutMock,
     Promise: PromiseMock,
+    structuredClone: typeof structuredClone !== 'undefined' ? structuredClone : (val: any) => JSON.parse(JSON.stringify(val)),
   };
 }

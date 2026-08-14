@@ -266,6 +266,46 @@ export class Evaluator {
               yield;
               return undefined;
            }
+           if (callNode.callee.name === 'structuredClone') {
+              const arg = yield* this.evaluate(callNode.arguments[0], envId);
+              
+              const deepClone = (val: any): any => {
+                if (val && typeof val === 'object' && val.__isEngineObject) {
+                  if (val.__isEngineFunction) {
+                    throw new Error("DataCloneError: function cannot be cloned");
+                  }
+                  const type = Array.isArray(val.data) ? 'array' : 'object';
+                  const newData: any = type === 'array' ? [] : {};
+                  
+                  // Clone properties
+                  if (type === 'array') {
+                    for (let i = 0; i < val.data.length; i++) {
+                      newData[i] = deepClone(val.data[i]);
+                    }
+                  } else {
+                    for (const key in val.data) {
+                      newData[key] = deepClone(val.data[key]);
+                    }
+                  }
+                  
+                  // Allocate new heap object
+                  return this.engine.allocateHeapObject(type, newData);
+                }
+                // Primitive or native object
+                if (val && typeof val === 'object') {
+                  try {
+                    return JSON.parse(JSON.stringify(val));
+                  } catch (e) {
+                    return val;
+                  }
+                }
+                return val;
+              };
+              
+              const clone = deepClone(arg);
+              yield;
+              return clone;
+           }
         } else {
            calleeObj = yield* this.evaluate(callNode.callee, envId);
         }
