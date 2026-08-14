@@ -1,37 +1,112 @@
 /// <reference lib="webworker" />
-import { WebWorkerEvent } from '../types/engine';
-import { SimulationEngine } from '../engine';
+import { parse } from '@babel/parser';
 
-// Initialize the isolated SimulationEngine
-const engine = new SimulationEngine((event: WebWorkerEvent) => {
-  self.postMessage(event);
-});
+import { WebWorkerEvent } from '../types/engine';
+import { RuntimeEngine } from '../engine/runtime/RuntimeEngine';
+import { Evaluator } from '../engine/evaluator/Evaluator';
 
 self.addEventListener("message", (event) => {
   const { action, payload } = event.data;
 
   try {
-    switch (action) {
-      case 'RUN':
-        // Run fully synchronously for results
-        engine.init(payload.code);
-        engine.run();
-        break;
-      case 'INIT':
-        // Initialize for step-by-step debugging
-        engine.init(payload.code);
-        break;
-      case 'STEP':
-        // Step once
-        engine.step();
-        break;
-      default:
-        console.warn(`Unknown action: ${action}`);
+    if (action === 'RUN') {
+      const code = payload.code;
+
+      // 1. Parse code into AST
+      const ast = parse(code, {
+        sourceType: 'module',
+        plugins: []
+      });
+
+      // 2. Initialize Runtime Engine
+      const engine = new RuntimeEngine((runtimeEvent, state) => {
+        self.postMessage({
+          type: 'ENGINE_UPDATE',
+          snapshot: { event: runtimeEvent, state },
+          timestamp: Date.now()
+        } as WebWorkerEvent);
+      });
+
+      // 3. Post INIT_SUCCESS
+      self.postMessage({ type: 'INIT_SUCCESS', timestamp: Date.now() } as WebWorkerEvent);
+
+      // 4. Initialize Evaluator
+      const evaluator = new Evaluator(engine);
+
+      // 5. Setup Global Scope
+      const globalEnvId = engine.createEnvironment(null);
+      engine.pushExecutionContext('Global', globalEnvId, globalEnvId, null, ast.program.loc);
+
+      // Mock console.log for global env so the Evaluator doesn't error when looking it up
+      engine.declareVariable(globalEnvId, 'console', {
+         __isEngineObject: true,
+         data: { log: 'MOCKED_LOG' }
+      }, 'const');
+
+      // 6. Execute AST via Generator
+      const generator = evaluator.evaluate(ast.program, globalEnvId);
+      
+      let stepResult = generator.next();
+      while (!stepResult.done) {
+         // Evaluate step by step, which internally calls engine methods that emit snapshots.
+         stepResult = generator.next();
+      }
+
+      // 7. Event Loop Execution
+      // Teardown Global Scope first, because in real JS, the global stack frame is empty when tasks run
+      engine.popExecutionContext();
+
+      let taskIterationCount = 0;
+      const MAX_TASKS = 500; // Prevent infinite loops in the simulation
+
+      while (engine.hasPendingTasks() && taskIterationCount++ < MAX_TASKS) {
+         const task = engine.getNextTask() as any;
+         if (task) {
+            const { callbackNode, isMicrotask } = task;
+            if (callbackNode && callbackNode.__isEngineFunction) {
+               const { node, envId } = callbackNode.data;
+               const funcName = node.id?.name || 'anonymous';
+               
+               // Create Execution Context for the task
+               const taskEnvId = engine.createEnvironment(envId);
+               
+               // Map task arguments
+               if (task.args && node.params) {
+                  node.params.forEach((param: any, index: number) => {
+                     if (param.type === 'Identifier') {
+                        engine.declareVariable(taskEnvId, param.name, task.args![index], 'var');
+                     }
+                  });
+               }
+
+               engine.pushExecutionContext(funcName, taskEnvId, taskEnvId, null, node.loc);
+               
+               // Execute task
+               const taskGen = evaluator.evaluate(node.body, taskEnvId);
+               let tStep = taskGen.next();
+               while (!tStep.done) {
+                  tStep = taskGen.next();
+               }
+
+               // Teardown Context
+               engine.popExecutionContext();
+            }
+            engine.completeTask(isMicrotask);
+         }
+      }
+
+      engine.finish();
+
+      // 8. Post COMPLETE
+      self.postMessage({ type: 'COMPLETE', timestamp: Date.now() } as WebWorkerEvent);
+
+    } else {
+      console.warn(`Unknown action: ${action}`);
     }
   } catch (error: any) {
     self.postMessage({
       type: 'ERROR',
-      error: error.message,
+      error: error.message || String(error),
       timestamp: Date.now()
     } as WebWorkerEvent);
   }

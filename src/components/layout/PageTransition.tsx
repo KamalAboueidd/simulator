@@ -10,7 +10,7 @@ function RouteChangeTracker({ onStart }: { onStart: () => void }) {
   const searchParams = useSearchParams();
 
   useEffect(() => {
-    onStart();
+    return onStart();
   }, [pathname, searchParams, onStart]);
 
   return null;

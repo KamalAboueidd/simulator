@@ -6,15 +6,15 @@ import MemoryHeapVisualizer from '@/components/visualizer/MemoryHeapVisualizer';
 import EventLoopVisualizer from '@/components/visualizer/EventLoopVisualizer';
 import WebAPIsVisualizer from '@/components/visualizer/WebAPIsVisualizer';
 import ConsoleOutput from '@/components/visualizer/ConsoleOutput';
-import { CallStackFrame, MemoryHeapItem, QueuedTask, WebAPITimer } from '@/types/engine';
+import { StackFrame, HeapObject, Task, Microtask, WebAPI, ConsoleEntry } from '@/types/engine';
 
 interface VisualizerDrawerProps {
-  callStack: CallStackFrame[];
-  memoryHeap: MemoryHeapItem[];
-  macrotasks?: QueuedTask[];
-  microtasks?: QueuedTask[];
-  webAPIs?: WebAPITimer[];
-  logs: string[];
+  callStack: StackFrame[];
+  memoryHeap: HeapObject[];
+  macrotasks?: Task[];
+  microtasks?: Microtask[];
+  webAPIs?: WebAPI[];
+  logs: ConsoleEntry[];
   error: string | null;
 }
 

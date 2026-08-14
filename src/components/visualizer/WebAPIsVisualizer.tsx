@@ -1,9 +1,9 @@
 import React from 'react';
-import { WebAPITimer } from '@/types/engine';
+import { WebAPI } from '@/types/engine';
 import { motion, AnimatePresence } from 'framer-motion';
 
 interface WebAPIsVisualizerProps {
-  webAPIs?: WebAPITimer[];
+  webAPIs?: WebAPI[];
 }
 
 export default function WebAPIsVisualizer({ webAPIs = [] }: WebAPIsVisualizerProps) {
@@ -24,10 +24,10 @@ export default function WebAPIsVisualizer({ webAPIs = [] }: WebAPIsVisualizerPro
                   animate={{ opacity: 1, x: 0 }}
                   exit={{ opacity: 0, scale: 0.9 }}
                   transition={{ type: 'spring', stiffness: 300, damping: 25 }}
-                  className="bg-orange-50 dark:bg-orange-900/20 border border-orange-200 dark:border-orange-800/50 p-2.5 rounded-md flex justify-between items-center shadow-sm"
+                  className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/50 p-2.5 rounded-md flex justify-between items-center shadow-sm"
                 >
-                  <span className="text-xs font-medium text-orange-700 dark:text-orange-400 font-mono">{timer.type}</span>
-                  <span className="text-[10px] text-orange-500/70">expires at {timer.expiresAt}ms</span>
+                  <span className="text-xs font-medium text-amber-700 dark:text-amber-400 font-mono">{timer.type}</span>
+                  <span className="text-[10px] text-amber-500/70">expires at {timer.expiresAt}ms</span>
                 </motion.div>
               ))
             )}

@@ -1,4 +1,11 @@
-export interface MemoryHeapItem {
+export interface SourceLocation {
+  line: number;
+  column: number;
+  endLine?: number;
+  endColumn?: number;
+}
+
+export interface HeapObject {
   id: string;
   address: string;
   value: any;
@@ -7,19 +14,19 @@ export interface MemoryHeapItem {
   references?: string[];
 }
 
-export interface MemoryHeapSnapshot {
-  timestamp: number;
-  items: MemoryHeapItem[];
-  totalAllocated: number;
-}
-
-export interface CallStackFrame {
+export interface StackFrame {
   id: string;
   functionName: string;
   line: number;
   scope: Record<string, any>;
   args: any[];
   thisBinding?: any;
+}
+
+export interface Environment {
+  id: string;
+  variables: Record<string, any>;
+  outerEnvironmentId: string | null;
 }
 
 export interface ExecutionContext {
@@ -30,91 +37,102 @@ export interface ExecutionContext {
   variableEnvironmentId: string;
   thisValue: any;
   outerEnvironmentId: string | null;
-  sourceLocation?: { line: number, column: number };
+  sourceLocation?: SourceLocation;
 }
 
-export interface QueuedTask {
+export interface Microtask {
   id: string;
   name: string;
-  callbackId?: string;
   callbackNode?: any;
-  callbackEnv?: any;
-  delay?: number;
+  args?: any[];
   source?: string;
 }
 
-export interface WebAPITimer {
+export interface Task {
   id: string;
-  type: 'setTimeout' | 'setInterval';
-  delay: number;
-  expiresAt: number;
-  callbackNode: any;
-  callbackEnv: any;
+  name: string;
+  callbackNode?: any;
+  args?: any[];
+  source?: string;
 }
+
+export interface WebAPI {
+  id: string;
+  type: 'setTimeout' | 'setInterval' | 'fetch' | 'promise';
+  delay?: number;
+  expiresAt?: number;
+  callbackNode: any;
+}
+
+export interface ConsoleEntry {
+  id: string;
+  method: 'log' | 'warn' | 'error' | 'info';
+  values: any[];
+  sourceLocation?: SourceLocation;
+  virtualTime: number;
+}
+
+export type EventLoopState = 'IDLE' | 'CHECKING_MICROTASKS' | 'PICKING_MICROTASK' | 'CHECKING_TASKS' | 'PICKING_TASK' | 'COMPLETED' | 'EXECUTING_MACROTASK' | 'EXECUTING_MICROTASK';
 
 export type RuntimeEventAction =
-    | 'CALL_STACK_PUSH'
-    | 'CALL_STACK_POP'
-    | 'EXECUTION_CONTEXT_CREATED'
-    | 'EXECUTION_CONTEXT_DESTROYED'
-    | 'HEAP_ALLOCATE'
-    | 'HEAP_UPDATE'
-    | 'VARIABLE_DECLARED'
-    | 'VARIABLE_UPDATED'
-    | 'WEB_API_REGISTERED'
-    | 'WEB_API_COMPLETED'
-    | 'MICROTASK_ENQUEUED'
-    | 'MICROTASK_STARTED'
-    | 'MICROTASK_COMPLETED'
-    | 'TASK_ENQUEUED'
-    | 'TASK_STARTED'
-    | 'TASK_COMPLETED'
-    | 'EVENT_LOOP_CHECK'
-    | 'EVENT_LOOP_PICK_MICROTASK'
-    | 'EVENT_LOOP_PICK_TASK'
-    | 'CONSOLE_OUTPUT'
-    | 'FUNCTION_CALL'
-    | 'FUNCTION_RETURN'
-    | 'RUNTIME_ERROR'
-    | 'STEP'
-    | 'INIT'
-    | 'COMPLETE';
-
-export interface SourceLocation {
-  line: number;
-  column: number;
-  endLine?: number;
-  endColumn?: number;
-}
+  | 'CALL_STACK_PUSH'
+  | 'CALL_STACK_POP'
+  | 'EXECUTION_CONTEXT_CREATED'
+  | 'EXECUTION_CONTEXT_DESTROYED'
+  | 'HEAP_ALLOCATE'
+  | 'HEAP_UPDATE'
+  | 'VARIABLE_DECLARED'
+  | 'VARIABLE_UPDATED'
+  | 'FUNCTION_CALL'
+  | 'FUNCTION_RETURN'
+  | 'CONSOLE_OUTPUT'
+  | 'WEB_API_REGISTERED'
+  | 'WEB_API_COMPLETED'
+  | 'MICROTASK_ENQUEUED'
+  | 'MICROTASK_STARTED'
+  | 'MICROTASK_COMPLETED'
+  | 'TASK_ENQUEUED'
+  | 'TASK_STARTED'
+  | 'TASK_COMPLETED'
+  | 'EVENT_LOOP_CHECK'
+  | 'EVENT_LOOP_PICK_MICROTASK'
+  | 'EVENT_LOOP_PICK_TASK'
+  | 'RUNTIME_ERROR'
+  | 'STEP'
+  | 'INIT'
+  | 'COMPLETE';
 
 export interface RuntimeEvent {
   id: string;
   type: RuntimeEventAction;
-  timestamp: number;
+  virtualTime: number;
   sourceLocation?: SourceLocation;
   metadata?: any;
 }
 
-export interface WebWorkerEvent {
-  type: 'ENGINE_UPDATE' | 'INIT_SUCCESS' | 'COMPLETE' | 'ERROR';
-  event?: RuntimeEvent;
-  snapshot?: EngineState;
-  error?: string;
-  timestamp: number;
+export interface RuntimeState {
+  callStack: StackFrame[];
+  heap: HeapObject[];
+  executionContexts: ExecutionContext[];
+  environments: Environment[];
+  microtaskQueue: Microtask[];
+  taskQueue: Task[];
+  webAPIs: WebAPI[];
+  consoleOutput: ConsoleEntry[];
+  virtualTime: number;
+  eventLoopState: EventLoopState;
+  currentSourceLocation: SourceLocation | null;
+  status: 'idle' | 'running' | 'paused' | 'error' | 'completed';
 }
 
-export interface EngineState {
-  code: string;
-  callStack: CallStackFrame[];
-  memoryHeap: MemoryHeapItem[];
-  executionContexts: ExecutionContext[];
-  macrotaskQueue: QueuedTask[];
-  microtaskQueue: QueuedTask[];
-  webAPIs: WebAPITimer[];
-  virtualTime: number;
-  currentLoc: SourceLocation | null;
-  isRunning: boolean;
-  status: 'idle' | 'running' | 'paused' | 'error' | 'completed';
-  error: string | null;
-  logs: string[];
+export interface RuntimeSnapshot {
+  event: RuntimeEvent | null;
+  state: RuntimeState;
+}
+
+export interface WebWorkerEvent {
+  type: 'ENGINE_UPDATE' | 'INIT_SUCCESS' | 'COMPLETE' | 'ERROR';
+  snapshot?: RuntimeSnapshot;
+  error?: string;
+  timestamp: number;
 }

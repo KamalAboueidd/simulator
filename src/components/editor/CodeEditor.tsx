@@ -19,6 +19,22 @@ export default function CodeEditor({ value, onChange, highlightLoc }: CodeEditor
   const decorationsRef = React.useRef<string[]>([]);
 
   React.useEffect(() => {
+    const handleUnhandledRejection = (event: PromiseRejectionEvent) => {
+      // Suppress Monaco editor cancelation errors to prevent Next.js error overlays
+      if (
+        event.reason && 
+        event.reason.type === 'cancelation' && 
+        event.reason.msg === 'operation is manually canceled'
+      ) {
+        event.preventDefault();
+      }
+    };
+    
+    window.addEventListener('unhandledrejection', handleUnhandledRejection);
+    return () => window.removeEventListener('unhandledrejection', handleUnhandledRejection);
+  }, []);
+
+  React.useEffect(() => {
     if (monaco) {
       monaco.editor.defineTheme('geist-dark', {
         base: 'vs-dark',

@@ -7,6 +7,7 @@ import ControlBar from '@/components/visualizer/ControlBar';
 import DocumentationPanel from '@/components/dashboard/DocumentationPanel';
 import ConsoleOutput from '@/components/visualizer/ConsoleOutput';
 import { motion, AnimatePresence } from 'framer-motion';
+import { ConsoleEntry } from '@/types/engine';
 
 const defaultCode = `// JS-Mastery Module
 function main() {
@@ -24,7 +25,7 @@ main();`;
 function DashboardContent() {
   const [code, setCode] = useState(defaultCode);
   const [isEditorOpen, setIsEditorOpen] = useState(false);
-  const [logs, setLogs] = useState<string[]>([]);
+  const [logs, setLogs] = useState<ConsoleEntry[]>([]);
   const [error, setError] = useState<string | null>(null);
   const searchParams = useSearchParams();
   const moduleParam = searchParams.get('module') || 'context';
@@ -37,15 +38,15 @@ function DashboardContent() {
       ...console,
       log: (...args: any[]) => {
         const msg = args.map(a => typeof a === 'object' ? JSON.stringify(a) : String(a)).join(' ');
-        setLogs(prev => [...prev, msg]);
+        setLogs(prev => [...prev, { id: Date.now().toString() + Math.random(), method: 'log', values: [msg], virtualTime: 0 }]);
       },
       error: (...args: any[]) => {
         const msg = args.map(a => typeof a === 'object' ? JSON.stringify(a) : String(a)).join(' ');
-        setLogs(prev => [...prev, `[Error] ${msg}`]);
+        setLogs(prev => [...prev, { id: Date.now().toString() + Math.random(), method: 'error', values: [msg], virtualTime: 0 }]);
       },
       warn: (...args: any[]) => {
         const msg = args.map(a => typeof a === 'object' ? JSON.stringify(a) : String(a)).join(' ');
-        setLogs(prev => [...prev, `[Warn] ${msg}`]);
+        setLogs(prev => [...prev, { id: Date.now().toString() + Math.random(), method: 'warn', values: [msg], virtualTime: 0 }]);
       }
     };
 

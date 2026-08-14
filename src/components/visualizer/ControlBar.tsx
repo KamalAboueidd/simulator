@@ -1,21 +1,24 @@
 'use client';
 
 import React from 'react';
-import { Play, StepForward, StepBack, RotateCcw, Activity } from 'lucide-react';
+import { Play, StepForward, StepBack, RotateCcw, Activity, Pause } from 'lucide-react';
 
 interface ControlBarProps {
   isRunning: boolean;
   virtualTime?: number;
   canStepBackward?: boolean;
   canStepForward?: boolean;
+  hasHistory?: boolean;
   onRun: () => void;
+  onPause?: () => void;
+  onResume?: () => void;
   onDebug?: () => void;
   onStep?: () => void;
   onPrevStep?: () => void;
   onReset: () => void;
 }
 
-export default function ControlBar({ isRunning, virtualTime, canStepBackward, canStepForward, onRun, onDebug, onStep, onPrevStep, onReset }: ControlBarProps) {
+export default function ControlBar({ isRunning, virtualTime, canStepBackward, canStepForward, hasHistory, onRun, onPause, onResume, onDebug, onStep, onPrevStep, onReset }: ControlBarProps) {
   return (
     <div className="flex items-center space-x-1.5 md:space-x-3 p-1.5 md:p-2 bg-transparent rounded-md overflow-x-auto w-full md:w-auto hide-scrollbar">
       {virtualTime !== undefined && (
@@ -24,14 +27,32 @@ export default function ControlBar({ isRunning, virtualTime, canStepBackward, ca
            <span>{virtualTime}ms</span>
         </div>
       )}
-      <button
-        onClick={onRun}
-        disabled={isRunning}
-        className="flex items-center space-x-1 md:space-x-1.5 px-2.5 md:px-3 py-1 bg-emerald-600 text-white font-medium text-[10px] md:text-xs rounded cursor-pointer hover:bg-emerald-500 hover:scale-[1.02] active:scale-[0.98] transition-all duration-150 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 whitespace-nowrap shadow-sm"
-      >
-        <Play size={12} className="md:w-3.5 md:h-3.5" fill="currentColor" />
-        <span>Run</span>
-      </button>
+      {!isRunning && hasHistory && canStepForward ? (
+        <button
+          onClick={onResume}
+          className="flex items-center space-x-1 md:space-x-1.5 px-2.5 md:px-3 py-1 bg-emerald-600 text-white font-medium text-[10px] md:text-xs rounded cursor-pointer hover:bg-emerald-500 hover:scale-[1.02] active:scale-[0.98] transition-all duration-150 whitespace-nowrap shadow-sm"
+        >
+          <Play size={12} className="md:w-3.5 md:h-3.5" fill="currentColor" />
+          <span>Resume</span>
+        </button>
+      ) : isRunning ? (
+        <button
+          onClick={onPause}
+          className="flex items-center space-x-1 md:space-x-1.5 px-2.5 md:px-3 py-1 bg-amber-500 text-white font-medium text-[10px] md:text-xs rounded cursor-pointer hover:bg-amber-400 hover:scale-[1.02] active:scale-[0.98] transition-all duration-150 whitespace-nowrap shadow-sm"
+        >
+          <Pause size={12} className="md:w-3.5 md:h-3.5" fill="currentColor" />
+          <span>Pause</span>
+        </button>
+      ) : (
+        <button
+          onClick={onRun}
+          disabled={isRunning}
+          className="flex items-center space-x-1 md:space-x-1.5 px-2.5 md:px-3 py-1 bg-emerald-600 text-white font-medium text-[10px] md:text-xs rounded cursor-pointer hover:bg-emerald-500 hover:scale-[1.02] active:scale-[0.98] transition-all duration-150 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 whitespace-nowrap shadow-sm"
+        >
+          <Play size={12} className="md:w-3.5 md:h-3.5" fill="currentColor" />
+          <span>Run</span>
+        </button>
+      )}
 
       {onDebug && (
         <button

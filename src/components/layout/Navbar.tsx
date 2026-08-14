@@ -47,8 +47,8 @@ export default function Navbar() {
                         href={link.path}
                         className={`flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-medium transition-all ${
                           isActive 
-                            ? 'bg-neutral-100 text-neutral-900 dark:bg-[#111111] dark:text-white'
-                            : 'text-neutral-600 hover:text-neutral-900 hover:bg-neutral-50 dark:text-[#a1a1a1] dark:hover:text-white dark:hover:bg-[#111111]'
+                            ? 'text-neutral-900 dark:text-white'
+                            : 'text-neutral-600 hover:text-neutral-900 dark:text-[#a1a1a1] dark:hover:text-white'
                         }`}
                       >
                         <Icon className="w-4 h-4" />
