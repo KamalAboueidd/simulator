@@ -266,6 +266,12 @@ export class Evaluator {
               yield;
               return undefined;
            }
+           if (callNode.callee.name === 'queueMicrotask') {
+              const callbackObj = yield* this.evaluate(callNode.arguments[0], envId);
+              this.engine.enqueueMicrotask(callbackObj, 'queueMicrotask');
+              yield;
+              return undefined;
+           }
            if (callNode.callee.name === 'structuredClone') {
               const arg = yield* this.evaluate(callNode.arguments[0], envId);
               
@@ -306,7 +312,9 @@ export class Evaluator {
               yield;
               return clone;
            }
-        } else {
+        }
+        
+        if (calleeObj === undefined) {
            calleeObj = yield* this.evaluate(callNode.callee, envId);
         }
 
