@@ -324,18 +324,36 @@ export class RuntimeEngine {
       __isEnginePromise: true,
       state: 'PENDING',
       value: undefined,
-      onFulfilled: [] as Function[],
-      onRejected: [] as Function[],
+      onFulfilled: [] as { cb: any, nextPromise: any }[],
+      onRejected: [] as { cb: any, nextPromise: any }[],
     };
     return promise;
   }
 
   public resolvePromise(promise: any, value: any) {
     if (promise.state !== 'PENDING') return;
+    
+    // If resolving with another promise, we need to wait for it.
+    if (value && value.__isEnginePromise) {
+       if (value.state === 'FULFILLED') {
+           this.resolvePromise(promise, value.value);
+       } else if (value.state === 'REJECTED') {
+           this.rejectPromise(promise, value.value);
+       } else {
+           value.onFulfilled.push({ cb: null, nextPromise: promise });
+           value.onRejected.push({ cb: null, nextPromise: promise }); // Note: onRejected also rejects nextPromise via rejectPromise logic
+       }
+       return;
+    }
+
     promise.state = 'FULFILLED';
     promise.value = value;
-    promise.onFulfilled.forEach((cb: any) => {
-      this.enqueueMicrotask(cb, 'Promise.then callback', [value]);
+    promise.onFulfilled.forEach(({ cb, nextPromise }: any) => {
+      if (cb) {
+          this.enqueueMicrotask(cb, 'Promise.then callback', [value], nextPromise);
+      } else {
+          this.resolvePromise(nextPromise, value);
+      }
     });
     promise.onFulfilled = [];
     promise.onRejected = [];
@@ -345,8 +363,12 @@ export class RuntimeEngine {
     if (promise.state !== 'PENDING') return;
     promise.state = 'REJECTED';
     promise.value = reason;
-    promise.onRejected.forEach((cb: any) => {
-      this.enqueueMicrotask(cb, 'Promise.catch callback', [reason]);
+    promise.onRejected.forEach(({ cb, nextPromise }: any) => {
+      if (cb) {
+          this.enqueueMicrotask(cb, 'Promise.catch callback', [reason], nextPromise);
+      } else {
+          this.rejectPromise(nextPromise, reason);
+      }
     });
     promise.onFulfilled = [];
     promise.onRejected = [];
@@ -354,19 +376,21 @@ export class RuntimeEngine {
 
   public thenPromise(promise: any, onFulfilled: any, onRejected: any): any {
     const nextPromise = this.createPromise();
-    // For this simulation, we simply run the callback when the promise settles.
-    // Full promise chaining resolution is complex, but we'll enqueue the callback.
     if (promise.state === 'FULFILLED') {
        if (onFulfilled) {
-          this.enqueueMicrotask(onFulfilled, 'Promise.then callback', [promise.value]);
+          this.enqueueMicrotask(onFulfilled, 'Promise.then callback', [promise.value], nextPromise);
+       } else {
+          this.resolvePromise(nextPromise, promise.value);
        }
     } else if (promise.state === 'REJECTED') {
        if (onRejected) {
-          this.enqueueMicrotask(onRejected, 'Promise.catch callback', [promise.value]);
+          this.enqueueMicrotask(onRejected, 'Promise.catch callback', [promise.value], nextPromise);
+       } else {
+          this.rejectPromise(nextPromise, promise.value);
        }
     } else {
-       if (onFulfilled) promise.onFulfilled.push(onFulfilled);
-       if (onRejected) promise.onRejected.push(onRejected);
+       promise.onFulfilled.push({ cb: onFulfilled, nextPromise });
+       promise.onRejected.push({ cb: onRejected, nextPromise });
     }
     return nextPromise;
   }
@@ -391,12 +415,13 @@ export class RuntimeEngine {
     this.webAPIs = this.webAPIs.filter(t => t.id !== String(id));
   }
 
-  public enqueueMicrotask(callback: any, name: string = 'Promise callback', args?: any[]) {
+  public enqueueMicrotask(callback: any, name: string = 'Promise callback', args?: any[], promiseToResolve?: any) {
     this.microtaskQueue.push({
       id: `micro-${Date.now()}-${Math.random()}`,
       name,
       callbackNode: callback,
-      args
+      args,
+      promiseToResolve
     });
     this.emitSnapshot('MICROTASK_ENQUEUED');
   }

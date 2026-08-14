@@ -3,7 +3,7 @@ import { parse } from '@babel/parser';
 
 import { WebWorkerEvent } from '../types/engine';
 import { RuntimeEngine } from '../engine/runtime/RuntimeEngine';
-import { Evaluator } from '../engine/evaluator/Evaluator';
+import { Evaluator, ReturnValue } from '../engine/evaluator/Evaluator';
 
 self.addEventListener("message", (event) => {
   const { action, payload } = event.data;
@@ -82,14 +82,45 @@ self.addEventListener("message", (event) => {
                engine.pushExecutionContext(funcName, taskEnvId, taskEnvId, null, node.loc);
                
                // Execute task
-               const taskGen = evaluator.evaluate(node.body, taskEnvId);
-               let tStep = taskGen.next();
-               while (!tStep.done) {
-                  tStep = taskGen.next();
+               let resultValue = undefined;
+               let threwError = false;
+               let errorValue = undefined;
+               
+               try {
+                  if (node.body.type === 'BlockStatement') {
+                     const taskGen = evaluator.evaluate(node.body, taskEnvId);
+                     let tStep = taskGen.next();
+                     while (!tStep.done) {
+                        tStep = taskGen.next();
+                     }
+                     if (tStep.value instanceof ReturnValue) {
+                        resultValue = tStep.value.value;
+                     }
+                  } else {
+                     const taskGen = evaluator.evaluate(node.body, taskEnvId);
+                     let tStep = taskGen.next();
+                     while (!tStep.done) {
+                        tStep = taskGen.next();
+                     }
+                     resultValue = tStep.value;
+                  }
+               } catch (e: any) {
+                  threwError = true;
+                  errorValue = e.message || String(e);
                }
 
                // Teardown Context
                engine.popExecutionContext();
+
+               if (task.promiseToResolve) {
+                  if (threwError) {
+                     engine.rejectPromise(task.promiseToResolve, errorValue);
+                  } else {
+                     engine.resolvePromise(task.promiseToResolve, resultValue);
+                  }
+               } else if (threwError) {
+                  engine.error([errorValue]);
+               }
             }
             engine.completeTask(isMicrotask);
          }

@@ -46,6 +46,7 @@ export interface Microtask {
   callbackNode?: any;
   args?: any[];
   source?: string;
+  promiseToResolve?: any;
 }
 
 export interface Task {
