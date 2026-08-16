@@ -73,7 +73,7 @@ export default function ExecutionTimeline({ history, activeIndex, historyLength,
   }, [activeIndex]);
 
   return (
-    <div className="h-[140px] shrink-0 bg-white dark:bg-[#000000] border border-neutral-200 dark:border-[#222222] rounded-xl overflow-hidden shadow-sm flex flex-col relative">
+    <div className="h-[160px] shrink-0 bg-white dark:bg-[#000000] border border-neutral-200 dark:border-[#222222] rounded-xl overflow-hidden shadow-sm flex flex-col relative">
       <div className="bg-neutral-100 dark:bg-[#111111] px-4 py-2 border-b border-neutral-200 dark:border-[#222222] flex justify-between items-center shrink-0">
         <h3 className="text-xs font-semibold capitalize tracking-widest text-neutral-600 dark:text-neutral-400">Execution Timeline</h3>
         <div className="flex items-center gap-3">
@@ -92,7 +92,7 @@ export default function ExecutionTimeline({ history, activeIndex, historyLength,
           </button>
         </div>
       </div>
-      <div className="flex-1 overflow-x-auto overflow-y-hidden custom-scrollbar px-4 pt-3 pb-4">
+      <div className="flex-1 overflow-x-auto overflow-y-hidden custom-scrollbar px-4 pt-4 pb-5">
           {historyLength === 0 ? (
             <div className="text-xs text-neutral-500 italic h-full flex items-center">No execution history yet. Run the code.</div>
           ) : (
@@ -108,7 +108,7 @@ export default function ExecutionTimeline({ history, activeIndex, historyLength,
                 <button
                   key={index}
                   onClick={() => jumpToStep(index)}
-                  className={`flex flex-col min-w-[110px] max-w-[150px] h-full p-2 rounded-md border text-left transition-all ${
+                  className={`flex flex-col min-w-[125px] max-w-[160px] h-full p-2.5 rounded-md border text-left transition-all ${
                     isActive 
                       ? 'bg-emerald-500/10 border-emerald-500 ring-1 ring-emerald-500 shadow-sm' 
                       : isFuture 
@@ -116,7 +116,7 @@ export default function ExecutionTimeline({ history, activeIndex, historyLength,
                         : 'bg-neutral-50 dark:bg-[#111111] border-neutral-200 dark:border-[#222222] hover:border-emerald-500/50'
                   }`}
                 >
-                  <div className="flex justify-between items-center w-full mb-1">
+                  <div className="flex justify-between items-center w-full mb-1.5">
                      <span className={`text-[10px] font-mono font-semibold ${isActive ? 'text-emerald-500' : 'text-neutral-500'}`}>
                        {String(index + 1).padStart(2, '0')}
                      </span>
@@ -125,16 +125,16 @@ export default function ExecutionTimeline({ history, activeIndex, historyLength,
                      </span>
                   </div>
                   
-                  <span className={`text-[11px] leading-tight font-semibold truncate w-full block ${isActive ? 'text-emerald-600 dark:text-emerald-400' : 'text-neutral-700 dark:text-neutral-300'}`} title={description}>
+                  <span className={`text-[10px] leading-tight font-semibold truncate w-full block ${isActive ? 'text-emerald-600 dark:text-emerald-400' : 'text-neutral-700 dark:text-neutral-300'}`} title={description}>
                     {description}
                   </span>
                   
-                  <div className="mt-auto pt-1 flex justify-between items-center w-full gap-2">
-                    <span className="text-[9px] text-neutral-500 truncate flex-1" title={item.event?.type}>
+                  <div className="mt-auto pt-1 flex justify-between items-center w-full gap-2 overflow-hidden">
+                    <span className="text-[8px] text-neutral-500 truncate flex-1" title={item.event?.type}>
                       {item.event?.type}
                     </span>
                     {loc && (
-                      <span className="text-[9px] text-neutral-400 whitespace-nowrap shrink-0">
+                      <span className="text-[8px] text-neutral-400 whitespace-nowrap shrink-0">
                         Ln {loc.line}
                       </span>
                     )}
