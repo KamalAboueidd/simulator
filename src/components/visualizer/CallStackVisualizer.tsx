@@ -12,8 +12,8 @@ interface CallStackVisualizerProps {
 
 export default function CallStackVisualizer({ callStack, executionContexts = [], environments = [] }: CallStackVisualizerProps) {
   return (
-    <div className="flex-1 bg-[#111111] dark:bg-[#000000] border border-neutral-200 dark:border-[#222222] rounded-xl overflow-hidden shadow-sm flex flex-col min-h-0">
-      <div className="bg-[#1a1a1a] dark:bg-[#111111] px-4 py-2 border-b border-neutral-200 dark:border-[#222222] shrink-0">
+    <div className="flex-1 bg-white dark:bg-[#000000] border border-neutral-200 dark:border-[#222222] rounded-xl overflow-hidden shadow-sm flex flex-col min-h-0">
+      <div className="bg-neutral-100 dark:bg-[#111111] px-4 py-2 border-b border-neutral-200 dark:border-[#222222] shrink-0">
         <h3 className="text-xs font-semibold capitalize tracking-widest text-neutral-600 dark:text-neutral-400">Execution Context Stack</h3>
       </div>
       <div className="flex-1 p-4 overflow-y-auto min-h-0 flex flex-col-reverse justify-start gap-4 custom-scrollbar">
@@ -51,10 +51,10 @@ export default function CallStackVisualizer({ callStack, executionContexts = [],
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: isActive ? 1 : 0.6, y: 0 }}
                 exit={{ opacity: 0, scale: 0.95 }}
-                className={`relative flex flex-col p-1.5 rounded-md border bg-[#111111] dark:bg-[#0a0a0a] transition-all w-full ${
+                className={`relative flex flex-col p-1.5 rounded-md border bg-neutral-50 dark:bg-[#0a0a0a] transition-all w-full ${
                   isActive 
                     ? 'border-emerald-500/30 ring-1 ring-emerald-500/20' 
-                    : 'border-[#222222]'
+                    : 'border-neutral-200 dark:border-[#222222]'
                 }`}
               >
                 {isActive && (
@@ -72,7 +72,7 @@ export default function CallStackVisualizer({ callStack, executionContexts = [],
                 </div>
 
                 {/* Divider */}
-                <div className="h-px w-full bg-[#222222] my-1" />
+                <div className="h-px w-full bg-neutral-200 dark:bg-[#222222] my-1" />
 
                 {/* Variables */}
                 <div className="flex flex-col px-1.5 pt-0.5 pb-0">
@@ -134,7 +134,7 @@ export default function CallStackVisualizer({ callStack, executionContexts = [],
                 {/* Outer Environment Link */}
                 {outerName && (
                   <>
-                    <div className="h-px w-full bg-[#222222] my-0.5" />
+                    <div className="h-px w-full bg-neutral-200 dark:bg-[#222222] my-0.5" />
                     <div className="flex justify-between items-center px-1.5 pb-0.5">
                       <span className="text-[9px] text-neutral-500 uppercase tracking-wider">Outer Env</span>
                       <span className="text-[9px] font-mono text-neutral-400">{outerName}</span>

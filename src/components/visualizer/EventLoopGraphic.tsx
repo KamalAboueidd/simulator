@@ -5,9 +5,10 @@ import { motion, AnimatePresence } from 'framer-motion';
 interface EventLoopGraphicProps {
   eventLoopState: EventLoopState;
   currentEvent: RuntimeEvent | null;
+  callStack?: any[];
 }
 
-export default function EventLoopGraphic({ eventLoopState, currentEvent }: EventLoopGraphicProps) {
+export default function EventLoopGraphic({ eventLoopState, currentEvent, callStack }: EventLoopGraphicProps) {
   const status = eventLoopState;
 
   const isActive = status !== 'IDLE' && status !== 'COMPLETED';
@@ -91,13 +92,48 @@ export default function EventLoopGraphic({ eventLoopState, currentEvent }: Event
       </svg>
 
       <div className="relative w-full h-full flex flex-col items-center justify-between z-10 py-4">
-         {/* Call Stack Node */}
-         <div className={isCallStackPush || isExecuting ? 'px-3 py-1.5 rounded border text-[10px] font-semibold tracking-wider transition-colors duration-300 bg-blue-100 dark:bg-blue-900/30 border-blue-500 text-blue-700 dark:text-blue-400 shadow-md scale-105' : 'px-3 py-1.5 rounded border text-[10px] font-semibold tracking-wider transition-colors duration-300 bg-white dark:bg-[#111] border-neutral-300 dark:border-[#333] text-neutral-600 dark:text-neutral-400'}>
-           CALL STACK
+         {/* Call Stack Visual Container */}
+         <div className="relative flex flex-col items-center -mt-2">
+            {/* The Stack Bucket */}
+            <div className={`relative w-24 h-[72px] border-b-2 border-x-2 rounded-b-xl flex flex-col justify-end p-1 overflow-hidden transition-colors duration-300 ${
+              isCallStackPush || isExecuting 
+                ? 'border-blue-500 bg-blue-500/5 shadow-[0_0_15px_rgba(59,130,246,0.3)]' 
+                : 'border-neutral-300 dark:border-[#333] bg-white/50 dark:bg-[#111]/50'
+            }`}>
+              {/* Stack Items */}
+              <div className="flex flex-col-reverse gap-1 w-full relative z-10">
+                <AnimatePresence mode="popLayout">
+                  {callStack?.map((frame, index) => (
+                    <motion.div
+                      key={frame.id}
+                      initial={{ opacity: 0, y: -20, scale: 0.9 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: -20, scale: 0.9 }}
+                      transition={{ type: 'spring', stiffness: 400, damping: 25 }}
+                      className={`w-full px-1 py-0.5 rounded-[4px] text-[8px] font-bold tracking-wide truncate text-center shadow-sm border ${
+                        index === callStack.length - 1 // Top of stack
+                          ? 'bg-blue-100 dark:bg-blue-900/50 border-blue-400 text-blue-700 dark:text-blue-300'
+                          : 'bg-neutral-100 dark:bg-[#222] border-neutral-300 dark:border-[#444] text-neutral-600 dark:text-neutral-400'
+                      }`}
+                    >
+                      {frame.functionName}
+                    </motion.div>
+                  ))}
+                </AnimatePresence>
+                {/* Empty State / Label */}
+                {(!callStack || callStack.length === 0) && (
+                  <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                    <span className="text-[9px] font-bold tracking-widest text-neutral-400/80 dark:text-neutral-600/80">
+                      CALL STACK
+                    </span>
+                  </div>
+                )}
+              </div>
+            </div>
          </div>
 
          {/* Event Loop Node */}
-         <div className="relative w-24 h-24 flex items-center justify-center my-4">
+         <div className="relative w-20 h-20 flex items-center justify-center mt-2 mb-6">
            {/* Dashed spinning border */}
            <div 
              className={isActive ? 'absolute inset-0 border-[3px] border-dashed rounded-full transition-colors duration-300 border-emerald-500' : isComplete ? 'absolute inset-0 border-[3px] border-dashed rounded-full transition-colors duration-300 border-neutral-500' : 'absolute inset-0 border-[3px] border-dashed rounded-full transition-colors duration-300 border-emerald-500/30'}
@@ -112,8 +148,8 @@ export default function EventLoopGraphic({ eventLoopState, currentEvent }: Event
              />
            )}
 
-           <div className="absolute inset-1.5 rounded-full bg-white dark:bg-[#0a0a0a] z-0 flex items-center justify-center shadow-inner border border-neutral-100 dark:border-transparent">
-              <span className={isActive ? 'text-[9px] font-bold capitalize text-center z-10 transition-colors leading-tight text-emerald-600 dark:text-emerald-400' : isComplete ? 'text-[9px] font-bold capitalize text-center z-10 transition-colors leading-tight text-neutral-400 dark:text-neutral-500' : 'text-[9px] font-bold capitalize text-center z-10 transition-colors leading-tight text-emerald-700/70 dark:text-emerald-600/70'}>
+           <div className="absolute inset-1 rounded-full bg-white dark:bg-[#0a0a0a] z-0 flex items-center justify-center shadow-inner border border-neutral-100 dark:border-transparent">
+              <span className={isActive ? 'text-[8.5px] font-bold capitalize text-center z-10 transition-colors leading-tight text-emerald-600 dark:text-emerald-400' : isComplete ? 'text-[8.5px] font-bold capitalize text-center z-10 transition-colors leading-tight text-neutral-400 dark:text-neutral-500' : 'text-[8.5px] font-bold capitalize text-center z-10 transition-colors leading-tight text-emerald-700/70 dark:text-emerald-600/70'}>
                 {statusText.split('\n').map((line, i) => (
                   <React.Fragment key={i}>
                     {line}

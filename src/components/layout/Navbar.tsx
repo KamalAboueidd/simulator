@@ -61,7 +61,6 @@ export default function Navbar() {
             )}
           </div>
 
-          {/* Right side controls */}
           <div className="flex items-center gap-3 md:gap-4">
             {!isLanding && <ThemeToggle />}
           </div>

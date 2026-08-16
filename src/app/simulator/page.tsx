@@ -122,6 +122,7 @@ export default function DashboardPage() {
              <EventLoopGraphic 
                eventLoopState={eventLoopState} 
                currentEvent={history[activeIndex]?.event || null} 
+               callStack={callStack}
              />
            </div>
 

@@ -108,7 +108,7 @@ export default function ExecutionTimeline({ history, activeIndex, historyLength,
                 <button
                   key={index}
                   onClick={() => jumpToStep(index)}
-                  className={`flex flex-col min-w-[140px] max-w-[200px] h-full p-2 rounded-md border text-left transition-all ${
+                  className={`flex flex-col min-w-[110px] max-w-[150px] h-full p-2 rounded-md border text-left transition-all ${
                     isActive 
                       ? 'bg-emerald-500/10 border-emerald-500 ring-1 ring-emerald-500 shadow-sm' 
                       : isFuture 
