@@ -163,12 +163,12 @@ export default function EventLoopGraphic({ eventLoopState, currentEvent, callSta
 
          {/* Bottom Nodes: Queues */}
          <div className="flex w-full justify-around px-2 relative h-16">
-            <div className={`px-2 py-1.5 rounded border text-[9px] font-semibold tracking-wider self-start transition-colors duration-300 shadow-sm ${isMicrotaskCheck || isMicrotaskEnqueue || status === 'PICKING_MICROTASK' ? 'bg-purple-100 dark:bg-purple-900/40 border-purple-400 text-purple-700 dark:text-purple-300 scale-110' : 'bg-white dark:bg-[#111] border-neutral-200 dark:border-[#333] text-neutral-500'}`}>
+            <div className={`px-2 py-1.5 rounded border text-[9px] font-semibold tracking-wider self-start transition-colors duration-300 shadow-sm ${isMicrotaskCheck || isMicrotaskEnqueue ? 'bg-purple-100 dark:bg-purple-900/40 border-purple-400 text-purple-700 dark:text-purple-300 scale-110' : 'bg-white dark:bg-[#111] border-neutral-200 dark:border-[#333] text-neutral-500'}`}>
               MICROTASKS
             </div>
             
             <div className="flex flex-col items-end gap-2">
-              <div className={`px-2 py-1.5 rounded border text-[9px] font-semibold tracking-wider transition-colors duration-300 shadow-sm ${isTaskCheck || status === 'PICKING_TASK' ? 'bg-orange-100 dark:bg-orange-900/40 border-orange-400 text-orange-700 dark:text-orange-300 scale-110' : 'bg-white dark:bg-[#111] border-neutral-200 dark:border-[#333] text-neutral-500'}`}>
+              <div className={`px-2 py-1.5 rounded border text-[9px] font-semibold tracking-wider transition-colors duration-300 shadow-sm ${isTaskCheck ? 'bg-orange-100 dark:bg-orange-900/40 border-orange-400 text-orange-700 dark:text-orange-300 scale-110' : 'bg-white dark:bg-[#111] border-neutral-200 dark:border-[#333] text-neutral-500'}`}>
                 MACROTASKS
               </div>
 

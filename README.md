@@ -4,61 +4,62 @@
 
 ---
 
-##  System Features
+## 🌟 System Overview & Features
 
 ### 1. 🧠 Custom JavaScript Runtime Engine
 At the core of JS-Mastery Engine is a custom-built JavaScript evaluator. It doesn't just use `eval()`; it parses your code into an **Abstract Syntax Tree (AST)** using Babel and interprets it step-by-step.
-- Supports Variables (`var`, `let`, `const`), Functions, Closures, Loops, If/Else, and Arithmetic operations.
-- Supports Objects and Assignment Expressions.
-- Isolated execution inside a **Web Worker** to guarantee the main UI never freezes, even on infinite loops!
+- **Language Support:** Variables (`var`, `let`, `const`), Functions, Closures, Loops, If/Else, and Arithmetic operations.
+- **Advanced Types:** Supports Objects, Arrays, and deep Assignment Expressions.
+- **Non-Blocking Architecture:** Isolated execution inside a **Web Worker** guarantees that the main UI never freezes, safely catching infinite loops and heavy computations.
 
-### 2.  The Call Stack Visualizer
-Watch functions get pushed and popped in real-time. 
+### 2. 📚 Call Stack Visualizer
+Watch functions get pushed and popped in real-time to understand the synchronous nature of JavaScript.
 - Tracks **Global Execution Context** and individual Function Execution Contexts.
-- Shows line numbers, function names, and scope records inside every stack frame.
-- Automatically handles Stack Overflow errors gracefully.
+- Displays function names, line numbers, and scope records inside every stack frame.
+- Automatically and gracefully handles Stack Overflow errors.
 
-### 3.  Event Loop & Task Queues
-Understand asynchronous JavaScript like a senior engineer.
-- **Web APIs**: Visualizes timers (`setTimeout`) and tracks their pending state.
-- **Macrotask Queue**: See callbacks move from Web APIs into the Macrotask Queue when timers expire.
-- **Microtask Queue**: Full support for `Promise.resolve().then()`. See microtasks bypass macrotasks in the queue priority.
-- **Event Loop Graphic**: A dynamic, animated visual representation of the Event Loop picking up tasks.
+### 3. 🔄 Event Loop & Task Queues Architecture
+Understand asynchronous JavaScript like a senior engineer. The platform accurately models the JavaScript concurrency model.
+- **Web APIs:** Visualizes timers (`setTimeout`) and tracks their pending state in the background.
+- **Macrotask Queue:** See callbacks dynamically move from Web APIs into the Macrotask Queue when timers expire.
+- **Microtask Queue:** Full support for `Promise.resolve().then()`. Visually demonstrates how microtasks bypass macrotasks in the queue priority.
+- **Dynamic Event Loop Graphic:** A real-time animated node representing the Event Loop actively polling and picking up tasks.
 
-### 4.  Memory Heap Visualizer
-Visualize pass-by-reference vs pass-by-value.
-- Allocates unique memory addresses (e.g. `0x1F2A33`) for complex objects and arrays.
-- Prevents memory duplication: variables pointing to the same object share the same Heap Reference!
-- Deeply tracks mutations so you can watch object properties update in real-time.
+### 4. 📦 Memory Heap Visualizer
+Demystify reference types and memory allocation (pass-by-reference vs pass-by-value).
+- Allocates unique simulated memory addresses (e.g. `0x1F2A33`) for complex objects and arrays.
+- Prevents memory duplication: variables pointing to the same object share the same Heap Reference natively.
+- Deeply tracks mutations so you can watch object properties update in real-time across references.
 
-### 5.  Step-by-Step Debugger & Time Travel
-- **Run**: Execute code continuously with an animated playback showing the current line executing.
-- **Step / Prev Step**: Manually step forward and backward through the code execution AST node by AST node!
-- **Code Highlighting**: The built-in Monaco Editor highlights the exact line currently being executed by the engine.
+### 5. ⚙️ Step-by-Step Debugger & Time Travel
+- **Continuous Execution:** Execute code automatically with an animated playback showing the current line executing.
+- **Granular Stepping (Step / Prev Step):** Manually step forward and backward through the code execution AST node by AST node. The Engine supports full deterministic time-travel debugging.
+- **Monaco Integration:** The built-in Monaco Editor highlights the exact line currently being executed by the engine, synchronized perfectly with the visual state.
+- **Console Output:** A fully integrated simulated terminal that logs outputs and errors exactly as they occur in virtual time.
 
 ---
 
-## 🛠️ How It Works Under the Hood
+## 🛠️ Architecture Under the Hood
 
-The architecture is divided into a **Frontend UI** and an **Isolated Engine Worker**.
+The architecture utilizes a strict separation of concerns, divided into a **Frontend React UI** and an **Isolated Engine Worker**.
 
-1. **AST Parsing**: When you hit "Run", the raw code from the Monaco Editor is sent to the Web Worker. The worker uses `@babel/parser` to convert the string code into a syntax tree.
-2. **Evaluation**: A custom Generator-based `ASTEvaluator` yields execution at every significant node (Variable Declaration, Function Call, etc).
-3. **State Snapshots**: At every yield, the engine takes a snapshot of the Call Stack, Memory Heap, Task Queues, and Virtual Time.
-4. **PostMessage Transport**: The snapshot is sent back to the React UI using the Structured Clone Algorithm.
-5. **Reconciliation**: The `useJSEngine` hook stores these snapshots in a history array, allowing the UI to render the state perfectly and time-travel backwards/forwards seamlessly.
+1. **AST Parsing:** When execution is triggered, the raw string from the Monaco Editor is sent to the Web Worker. The worker uses `@babel/parser` to convert the string code into a robust Abstract Syntax Tree.
+2. **Deterministic Evaluation:** A custom Generator-based `ASTEvaluator` recursively evaluates the tree, explicitly yielding execution at every significant operational node (Variable Declaration, Function Call, Loop Iteration, etc).
+3. **State Snapshots:** At every yield point, the engine generates an immutable snapshot of the entire runtime state (Call Stack, Memory Heap, Task Queues, and Virtual Time).
+4. **PostMessage Transport:** These snapshots are serialized and sent back to the main thread UI using the Structured Clone Algorithm.
+5. **Reconciliation & Hydration:** The `useJSEngine` hook stores these snapshots in a linear history array. This guarantees that the React UI renders the exact state of the virtual machine and allows seamless bi-directional time-travel debugging.
 
 ---
 
 ## 💻 Tech Stack
 
-- **Framework**: [Next.js 15](https://nextjs.org/) (App Router)
-- **Language**: Strict TypeScript
-- **Styling**: [Tailwind CSS v4](https://tailwindcss.com/) (Vercel Geist Aesthetic - pure black & white, sleek borders)
-- **Code Editor**: `@monaco-editor/react`
-- **Animations**: `framer-motion`
-- **Icons**: `lucide-react`
-- **AST Parsing**: `@babel/types`, `@babel/parser`
+- **Framework:** [Next.js 15](https://nextjs.org/) (App Router)
+- **Language:** Strict TypeScript
+- **Styling:** [Tailwind CSS v4](https://tailwindcss.com/) (Vercel Geist Aesthetic - pure black & white, sleek borders)
+- **Code Editor:** `@monaco-editor/react`
+- **Animations:** `framer-motion`
+- **Icons:** `lucide-react`
+- **AST Parsing:** `@babel/types`, `@babel/parser`
 
 ---
 
@@ -79,4 +80,4 @@ The architecture is divided into a **Frontend UI** and an **Isolated Engine Work
 
 ---
 
-*Built with  for JavaScript learners and visual thinkers.*
+*Built for JavaScript learners and visual thinkers to master the underlying mechanics of the language.*
