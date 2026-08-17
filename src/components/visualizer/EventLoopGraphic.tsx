@@ -83,9 +83,9 @@ export default function EventLoopGraphic({ eventLoopState, currentEvent, callSta
          )}
 
          {/* Event Loop to Call Stack */}
-         <path d="M 90 110 L 90 70" stroke="currentColor" strokeWidth="2" fill="none" className={isExecuting || isCallStackPush ? 'text-blue-500 transition-colors duration-300' : 'text-neutral-200 dark:text-[#333] transition-colors duration-300'} />
+         <path d="M 90 110 L 90 70" stroke="currentColor" strokeWidth="2" fill="none" className={isExecuting || isCallStackPush ? 'text-emerald-500 transition-colors duration-300' : 'text-neutral-200 dark:text-[#333] transition-colors duration-300'} />
          {(isExecuting || isCallStackPush) && (
-           <circle cx="90" cy="70" r="4" fill="#3b82f6">
+           <circle cx="90" cy="70" r="4" fill="#10b981">
              <animateMotion dur="0.5s" path="M 90 110 L 90 70" />
            </circle>
          )}
@@ -97,7 +97,7 @@ export default function EventLoopGraphic({ eventLoopState, currentEvent, callSta
             {/* The Stack Bucket */}
             <div className={`relative w-24 h-[72px] border-b-2 border-x-2 rounded-b-xl flex flex-col justify-end p-1 overflow-hidden transition-colors duration-300 ${
               isCallStackPush || isExecuting 
-                ? 'border-blue-500 bg-blue-500/5 shadow-[0_0_15px_rgba(59,130,246,0.3)]' 
+                ? 'border-emerald-500 bg-emerald-500/5 shadow-[0_0_15px_rgba(16,185,129,0.3)]' 
                 : 'border-neutral-300 dark:border-[#333] bg-white/50 dark:bg-[#111]/50'
             }`}>
               {/* Stack Items */}
@@ -112,7 +112,7 @@ export default function EventLoopGraphic({ eventLoopState, currentEvent, callSta
                       transition={{ type: 'spring', stiffness: 400, damping: 25 }}
                       className={`w-full px-1 py-0.5 rounded-[4px] text-[8px] font-bold tracking-wide truncate text-center shadow-sm border ${
                         index === callStack.length - 1 // Top of stack
-                          ? 'bg-blue-100 dark:bg-blue-900/50 border-blue-400 text-blue-700 dark:text-blue-300'
+                          ? 'bg-emerald-100 dark:bg-emerald-900/50 border-emerald-400 text-emerald-700 dark:text-emerald-300'
                           : 'bg-neutral-100 dark:bg-[#222] border-neutral-300 dark:border-[#444] text-neutral-600 dark:text-neutral-400'
                       }`}
                     >
@@ -136,20 +136,21 @@ export default function EventLoopGraphic({ eventLoopState, currentEvent, callSta
          <div className="relative w-20 h-20 flex items-center justify-center mt-2 mb-6">
            {/* Dashed spinning border */}
            <div 
-             className={isActive ? 'absolute inset-0 border-[3px] border-dashed rounded-full transition-colors duration-300 border-emerald-500' : isComplete ? 'absolute inset-0 border-[3px] border-dashed rounded-full transition-colors duration-300 border-neutral-500' : 'absolute inset-0 border-[3px] border-dashed rounded-full transition-colors duration-300 border-emerald-500/30'}
+             className={isActive ? 'absolute inset-0 border-[3px] border-dashed rounded-full transition-colors duration-300 border-blue-500' : isComplete ? 'absolute inset-0 border-[3px] border-dashed rounded-full transition-colors duration-300 border-neutral-500' : 'absolute inset-0 border-[3px] border-dashed rounded-full transition-colors duration-300 border-blue-500/30'}
              style={{ animation: isActive ? 'spin 2s linear infinite' : 'spin 8s linear infinite' }}
            />
            
+           {/* Inner pulse */}
            {isActive && (
              <motion.div 
-               className="absolute inset-0 rounded-full bg-emerald-500/10 z-0"
+               className="absolute inset-0 rounded-full bg-blue-500/10 z-0"
                animate={{ scale: [1, 1.1, 1] }}
                transition={{ repeat: Infinity, duration: 1 }}
              />
            )}
 
            <div className="absolute inset-1 rounded-full bg-white dark:bg-[#0a0a0a] z-0 flex items-center justify-center shadow-inner border border-neutral-100 dark:border-transparent">
-              <span className={isActive ? 'text-[8.5px] font-bold capitalize text-center z-10 transition-colors leading-tight text-emerald-600 dark:text-emerald-400' : isComplete ? 'text-[8.5px] font-bold capitalize text-center z-10 transition-colors leading-tight text-neutral-400 dark:text-neutral-500' : 'text-[8.5px] font-bold capitalize text-center z-10 transition-colors leading-tight text-emerald-700/70 dark:text-emerald-600/70'}>
+              <span className={isActive ? 'text-[8.5px] font-bold capitalize text-center z-10 transition-colors leading-tight text-blue-600 dark:text-blue-400' : isComplete ? 'text-[8.5px] font-bold capitalize text-center z-10 transition-colors leading-tight text-neutral-400 dark:text-neutral-500' : 'text-[8.5px] font-bold capitalize text-center z-10 transition-colors leading-tight text-blue-700/70 dark:text-blue-600/70'}>
                 {statusText.split('\n').map((line, i) => (
                   <React.Fragment key={i}>
                     {line}
@@ -162,16 +163,16 @@ export default function EventLoopGraphic({ eventLoopState, currentEvent, callSta
 
          {/* Bottom Nodes: Queues */}
          <div className="flex w-full justify-around px-2 relative h-16">
-            <div className={isMicrotaskCheck || isMicrotaskEnqueue ? 'px-2 py-1.5 rounded border text-[9px] font-semibold tracking-wider self-start transition-colors duration-300 bg-purple-50 dark:bg-purple-900/30 border-purple-400 text-purple-700 dark:text-purple-400 shadow-sm scale-105' : 'px-2 py-1.5 rounded border text-[9px] font-semibold tracking-wider self-start transition-colors duration-300 bg-white dark:bg-[#111] border-neutral-200 dark:border-[#333] text-neutral-500'}>
+            <div className={`px-2 py-1.5 rounded border text-[9px] font-semibold tracking-wider self-start transition-colors duration-300 shadow-sm ${isMicrotaskCheck || isMicrotaskEnqueue || status === 'PICKING_MICROTASK' ? 'bg-purple-100 dark:bg-purple-900/40 border-purple-400 text-purple-700 dark:text-purple-300 scale-110' : 'bg-white dark:bg-[#111] border-neutral-200 dark:border-[#333] text-neutral-500'}`}>
               MICROTASKS
             </div>
             
             <div className="flex flex-col items-end gap-2">
-              <div className={isTaskCheck || isWebAPIComplete ? 'px-2 py-1.5 rounded border text-[9px] font-semibold tracking-wider transition-colors duration-300 bg-orange-50 dark:bg-orange-900/30 border-orange-400 text-orange-700 dark:text-orange-400 shadow-sm scale-105' : 'px-2 py-1.5 rounded border text-[9px] font-semibold tracking-wider transition-colors duration-300 bg-white dark:bg-[#111] border-neutral-200 dark:border-[#333] text-neutral-500'}>
+              <div className={`px-2 py-1.5 rounded border text-[9px] font-semibold tracking-wider transition-colors duration-300 shadow-sm ${isTaskCheck || status === 'PICKING_TASK' ? 'bg-orange-100 dark:bg-orange-900/40 border-orange-400 text-orange-700 dark:text-orange-300 scale-110' : 'bg-white dark:bg-[#111] border-neutral-200 dark:border-[#333] text-neutral-500'}`}>
                 MACROTASKS
               </div>
 
-              <div className={isWebAPIRegister || isWebAPIComplete ? 'px-2 py-1 rounded border text-[8px] font-semibold tracking-wider transition-colors duration-300 bg-amber-50 dark:bg-amber-900/30 border-amber-400 text-amber-700 dark:text-amber-400 shadow-sm scale-105' : 'px-2 py-1 rounded border text-[8px] font-semibold tracking-wider transition-colors duration-300 bg-white dark:bg-[#111] border-neutral-200 dark:border-[#333] text-neutral-500'}>
+              <div className={`px-2 py-1 rounded border text-[8px] font-semibold tracking-wider transition-colors duration-300 shadow-sm ${isWebAPIRegister || isWebAPIComplete ? 'bg-amber-100 dark:bg-amber-900/40 border-amber-400 text-amber-700 dark:text-amber-300 scale-110' : 'bg-white dark:bg-[#111] border-neutral-200 dark:border-[#333] text-neutral-500'}`}>
                 WEB APIs
               </div>
             </div>
