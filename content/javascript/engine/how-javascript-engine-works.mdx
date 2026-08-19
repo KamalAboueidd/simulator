@@ -1,0 +1,78 @@
+---
+title: "How JavaScript Works in the Engine"
+slug: "how-javascript-engine-works"
+category: "Engine & Memory"
+difficulty: "beginner"
+estimatedTime: 10
+order: 1
+description: "Understand the V8 Engine pipeline, parsing, compilation, and execution."
+---
+
+# How JavaScript Works in the Engine
+
+JavaScript is often described as an **interpreted language**, but modern JavaScript engines do much more than just interpret code line by line.
+
+To run JavaScript fast, engines like Google's V8 (used in Chrome and Node.js) employ a complex pipeline involving parsing, interpreting, and Just-In-Time (JIT) compilation.
+
+## Learning Objectives
+
+- Understand the journey from source code to machine code.
+- Learn the role of the Parser, AST, Interpreter, and Compiler.
+- Discover how Just-In-Time (JIT) compilation makes JavaScript fast.
+
+## The V8 Engine Pipeline
+
+When you write JavaScript, the engine goes through several stages to execute it.
+
+<Diagram type="engine-pipeline" />
+
+### 1. Parsing and the AST
+
+When the engine receives your JavaScript code, the first step is **Parsing**.
+The parser reads your code and converts it into a data structure called the **Abstract Syntax Tree (AST)**.
+
+<CodePlayground
+  code={`const name = "Kamal";\nconsole.log(name);`}
+  language="javascript"
+/>
+
+The AST is a tree representation of the syntactic structure of your code. It breaks down the code into meaningful tokens (like variables, strings, and function calls).
+
+### 2. The Interpreter (Ignition)
+
+Once the AST is generated, it is passed to the **Interpreter**. In V8, this interpreter is called **Ignition**.
+Ignition takes the AST and generates **Bytecode**. Bytecode is an intermediate language that is faster to execute than raw JavaScript but not as fast as machine code.
+
+Ignition executes this bytecode line by line.
+
+<Note>
+Bytecode allows the engine to start running the code very quickly without waiting for full machine-code compilation.
+</Note>
+
+### 3. Just-In-Time (JIT) Compilation (TurboFan)
+
+As Ignition executes the bytecode, it acts as a profiler. It watches for **"hot code"**—code that runs repeatedly, like a function inside a loop.
+
+When code becomes "hot", the engine sends it to the **Optimizing Compiler** (called **TurboFan** in V8).
+TurboFan takes the bytecode and profiling data, and compiles it into highly optimized **Machine Code**.
+
+### 4. Deoptimization
+
+Because JavaScript is dynamically typed, the engine often makes assumptions when optimizing code.
+
+<CodePlayground
+  code={`function add(a, b) {\n  return a + b;\n}\n\n// Hot code: passing numbers\nfor (let i = 0; i < 10000; i++) {\n  add(1, 2);\n}\n\n// Sudden change: passing strings\nadd("hello", "world");`}
+  language="javascript"
+/>
+
+If the `add` function is optimized for numbers, and you suddenly pass strings, the engine's assumption is broken.
+It must **deoptimize** the code, throwing away the machine code and falling back to the bytecode interpreter.
+
+## Summary
+
+1. **Parser** creates the AST.
+2. **Interpreter** (Ignition) creates and runs Bytecode quickly.
+3. **Compiler** (TurboFan) optimizes hot code into Machine Code.
+4. **Deoptimization** occurs if assumptions change.
+
+Understanding this pipeline helps you write predictable code that stays optimized!

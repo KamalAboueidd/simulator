@@ -2,77 +2,31 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
-
+import { usePathname } from 'next/navigation';
 import Image from 'next/image';
 
-const modules = [
-  {
-    group: 'Engine & Memory',
-    items: [
-      { id: 'engine', title: 'How JS works in Engine' },
-      { id: 'single-thread', title: 'Single Thread' },
-      { id: 'callstack', title: 'Call Stack' },
-      { id: 'garbage-collector', title: 'Garbage Collector' },
-      { id: 'type-coercion', title: 'Type Coercion & Equality' },
-    ]
-  },
-  {
-    group: 'Execution & Scope',
-    items: [
-      { id: 'execution-context', title: 'Execution Context' },
-      { id: 'lexical-env', title: 'Lexical Environment' },
-      { id: 'variables', title: 'Variables & Scope' },
-      { id: 'hoisting', title: 'Hoisting' },
-      { id: 'closures', title: 'Closures' },
-      { id: 'function-invocation', title: 'Function Invocation' },
-    ]
-  },
-  {
-    group: 'Asynchronous JS',
-    items: [
-      { id: 'callbacks', title: 'Callbacks' },
-      { id: 'promises', title: 'Promises & Async/Await' },
-      { id: 'web-workers', title: 'Web Workers' },
-    ]
-  },
-  {
-    group: 'Advanced Patterns',
-    items: [
-      { id: 'prototypes', title: 'Prototypes' },
-      { id: 'proxy-reflect', title: 'Proxy & Reflect API' },
-      { id: 'generators', title: 'Generators & Iterators' },
-      { id: 'this-keyword', title: 'The "this" Keyword' },
-      { id: 'getters-setters', title: 'Getters & Setters' },
-      { id: 'currying', title: 'Currying & Partial App' },
-      { id: 'event-propagation', title: 'Event Propagation' },
-      { id: 'debouncing', title: 'Debounce & Throttle' },
-    ]
-  },
-  {
-    group: 'Data & APIs',
-    items: [
-      { id: 'map', title: 'Map' },
-      { id: 'set', title: 'Set' },
-      { id: 'weakmap', title: 'WeakMap' },
-      { id: 'weakset', title: 'WeakSet' },
-      { id: 'modules', title: 'Modules (ESM vs CJS)' },
-    ]
-  },
-  {
-    group: 'Interview Preparation',
-    items: [
-      { id: 'interview-scope', title: 'Scope & TDZ Puzzles' },
-      { id: 'interview-closures', title: 'Closures & Memory Leaks' },
-      { id: 'interview-async', title: 'Event Loop & Async Traps' },
-    ]
-  }
-];
+interface SidebarItem {
+  id: string;
+  title: string;
+  slugArray: string[];
+}
 
-export default function Sidebar() {
-  const searchParams = useSearchParams();
-  const activeModule = searchParams.get('module') || 'garbage-collector';
+interface SidebarGroup {
+  group: string;
+  items: SidebarItem[];
+}
+
+interface SidebarProps {
+  modules: SidebarGroup[];
+}
+
+export default function Sidebar({ modules }: SidebarProps) {
+  const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
+
+  // Example pathname: /learn/javascript/engine/execution-context
+  // The "id" is javascript/engine/execution-context
+  const activeModule = pathname.replace('/learn/', '');
 
   return (
     <aside className="relative w-full md:w-64 bg-white dark:bg-[#000000] flex flex-col shrink-0 border-b md:border-b-0 md:border-r border-neutral-200 dark:border-[#111111] z-50">
@@ -126,15 +80,16 @@ export default function Sidebar() {
             </h3>
             <div className="space-y-0.5">
               {group.items.map((item) => {
-                const isInterview = group.group === 'Interview Preparation';
-                const href = isInterview ? `/interview?q=${item.id}` : `/learn?module=${item.id}`;
+                const href = `/learn/${item.id}`;
+                const isActive = activeModule === item.id;
+                
                 return (
                   <Link
                     key={item.id}
                     href={href}
                     onClick={() => setIsOpen(false)}
                     className={`block px-3 py-1.5 text-[13px] rounded-md transition-colors ${
-                      activeModule === item.id 
+                      isActive
                         ? 'bg-neutral-100 dark:bg-[#1a1a1a] text-neutral-900 dark:text-[#eaeaea] font-medium' 
                         : 'text-neutral-600 dark:text-[#a1a1a1] hover:bg-neutral-50 dark:hover:bg-[#111111] hover:text-neutral-900 dark:hover:text-[#eaeaea]'
                     }`}

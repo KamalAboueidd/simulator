@@ -1,0 +1,55 @@
+---
+title: "Lexical Environment"
+slug: "lexical-environment"
+category: "Execution & Scope"
+difficulty: "intermediate"
+estimatedTime: 12
+order: 3
+description: "Understand how JavaScript resolves variables using the Lexical Environment."
+---
+
+# Lexical Environment
+
+Every time the JavaScript engine creates an Execution Context to execute a function or global code, it also creates a **Lexical Environment**.
+
+A Lexical Environment is a structure that holds **identifier-variable mapping** (where identifiers refer to the names of variables/functions, and variables are the actual data or references).
+
+## The Components
+
+A Lexical Environment consists of two main parts:
+
+1. **Environment Record:** The actual place where the variable and function declarations are stored.
+2. **Reference to the Outer Environment:** This is a crucial reference that allows the engine to look for variables outside the current scope.
+
+<Diagram type="lexical-env" />
+
+## How Variable Resolution Works
+
+When you use a variable in JavaScript, the engine needs to find its value. This process is called **Scope Chain Resolution**.
+
+1. The engine looks in the **current** Lexical Environment's Environment Record.
+2. If it finds the variable, it uses it.
+3. If it does not find it, it follows the **Reference to the Outer Environment**.
+4. It repeats this process until it reaches the Global Lexical Environment.
+5. If the Global Environment also doesn't have it (and its outer reference is `null`), the engine throws a `ReferenceError`.
+
+<CodePlayground
+  title="Scope Chain Example"
+  code={`const globalVar = "I am global";\n\nfunction outer() {\n  const outerVar = "I am outer";\n\n  function inner() {\n    const innerVar = "I am inner";\n    console.log(innerVar);\n    console.log(outerVar);\n    console.log(globalVar);\n  }\n\n  inner();\n}\n\nouter();`}
+/>
+
+## What "Lexical" Actually Means
+
+"Lexical" simply means relating to the physical text or structure of the source code.
+In JavaScript, a function's Lexical Environment is determined by **where the function is physically written in the code**, not where or how it is called.
+
+<Warning>
+This is why JavaScript is said to have **Lexical Scoping** (or Static Scoping) as opposed to Dynamic Scoping.
+</Warning>
+
+## Summary
+
+- The **Lexical Environment** maps variables to values.
+- It contains a reference to its **Outer Environment**.
+- The engine uses this outer reference to form the **Scope Chain** and resolve variables.
+- "Lexical" means scope is defined by where the code is written.

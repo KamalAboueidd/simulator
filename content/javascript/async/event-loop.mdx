@@ -1,0 +1,66 @@
+---
+title: "The Event Loop"
+slug: "event-loop"
+category: "Asynchronous JS"
+difficulty: "advanced"
+estimatedTime: 20
+order: 5
+description: "Understand how JavaScript handles asynchronous operations while being single-threaded."
+---
+
+# The Event Loop
+
+JavaScript is a **single-threaded**, non-blocking, asynchronous, concurrent language.
+
+Wait, how can a language be both single-threaded (doing one thing at a time) and concurrent (handling multiple things)? The secret is the **Event Loop** and the Browser/Node Host Environment.
+
+## The Big Picture
+
+The JavaScript engine (like V8) does not run in isolation. It runs inside a hosting environment (a Web Browser or Node.js).
+While the JS Engine only has one Call Stack, the host environment provides extra features:
+
+1. **Web APIs:** (e.g., `setTimeout`, `fetch`, DOM events) provided by the browser.
+2. **Macrotask Queue:** A queue for callbacks from Web APIs (like timers and UI events).
+3. **Microtask Queue:** A queue for Promise reactions and MutationObservers.
+
+<Diagram type="event-loop" />
+
+## How It Works
+
+The Event Loop is a continuous process that checks two things:
+1. Is the Call Stack empty?
+2. Are there any tasks waiting in the queues?
+
+<CodePlayground
+  title="Event Loop in Action"
+  code={`console.log("1. Start");\n\nsetTimeout(() => {\n  console.log("4. Timer");\n}, 0);\n\nPromise.resolve().then(() => {\n  console.log("3. Promise");\n});\n\nconsole.log("2. End");`}
+  language="javascript"
+/>
+
+### Step-by-Step Execution:
+
+1. `console.log("1. Start")` goes to the Call Stack, prints, and pops.
+2. `setTimeout` goes to the Call Stack. The Web API sets a timer. The callback is registered, and `setTimeout` pops.
+3. `Promise.resolve().then(...)` goes to the stack. The Promise is resolved, and its callback is sent to the **Microtask Queue**.
+4. `console.log("2. End")` goes to the Call Stack, prints, and pops.
+5. The Call Stack is now empty!
+6. The Event Loop checks the **Microtask Queue** first. It finds the Promise callback, pushes it to the Call Stack, prints "3. Promise", and pops.
+7. The Microtask Queue is now empty.
+8. The Event Loop checks the **Macrotask Queue**. It finds the timer callback, pushes it to the Call Stack, prints "4. Timer", and pops.
+
+<TryInSimulator code={`console.log("Start");\nsetTimeout(() => console.log("Timer"), 0);\nPromise.resolve().then(() => console.log("Promise"));\nconsole.log("End");`} />
+
+## Microtasks vs Macrotasks
+
+The Event Loop has a strict priority system:
+
+- **Microtasks** (Promises, `queueMicrotask`) ALWAYS have priority over Macrotasks.
+- After the Call Stack empties, the Event Loop will process *all* available Microtasks before moving on to Macrotasks.
+- If a Microtask creates another Microtask, it will also be processed immediately. This can potentially block the Event Loop indefinitely!
+
+## Summary
+
+- The JavaScript Engine itself is single-threaded (one Call Stack).
+- Asynchronous behavior is achieved via the Host Environment (Web APIs).
+- The Event Loop coordinates moving callbacks from queues to the Call Stack.
+- **Microtasks** (Promises) execute before **Macrotasks** (`setTimeout`).

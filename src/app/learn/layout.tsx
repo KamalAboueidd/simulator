@@ -1,13 +1,15 @@
 import React, { Suspense } from 'react';
-import Image from 'next/image';
 import Sidebar from '@/components/dashboard/Sidebar';
+import { getSidebarConfig } from '@/lib/mdx';
 
 export default function LearnLayout({ children }: { children: React.ReactNode }) {
+  const sidebarModules = getSidebarConfig();
+
   return (
     <div className="flex-1 flex flex-col md:flex-row w-full overflow-hidden bg-white dark:bg-[#000000] text-neutral-900 dark:text-white transition-colors duration-300">
       {/* Sidebar - Vercel Style */}
       <Suspense fallback={<div className="w-full md:w-64 bg-white dark:bg-[#000000] border-b md:border-r border-neutral-200 dark:border-[#111111]" />}>
-        <Sidebar />
+        <Sidebar modules={sidebarModules} />
       </Suspense>
 
       {/* Main Workspace Area */}

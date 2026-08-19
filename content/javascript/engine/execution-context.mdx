@@ -1,0 +1,68 @@
+---
+title: "Execution Context"
+slug: "execution-context"
+category: "Execution & Scope"
+difficulty: "intermediate"
+estimatedTime: 15
+order: 2
+description: "Learn how the JavaScript engine creates environments to execute your code."
+---
+
+# Execution Context
+
+Everything in JavaScript happens inside an **Execution Context**. You can think of it as the environment or the box where your JavaScript code is evaluated and executed.
+
+## What is an Execution Context?
+
+When the JavaScript engine starts reading your code, it creates a special environment. This environment handles the parsing, scoping, and execution of the code.
+
+There are two main types of Execution Contexts:
+
+1. **Global Execution Context (GEC):** The default context where your code starts. It creates a global object (like `window` in browsers) and the `this` keyword.
+2. **Function Execution Context (FEC):** Created *every time* a function is invoked.
+
+## The Two Phases
+
+Every Execution Context goes through two distinct phases:
+
+### 1. Creation Phase (Memory Creation)
+
+Before executing the code line by line, the engine scans the code and allocates memory for variables and functions.
+
+- **Variables** (declared with `var`) are set to `undefined`. (Variables with `let`/`const` are placed in the Temporal Dead Zone).
+- **Functions** are stored in their entirety.
+
+<Note>
+This creation phase is the reason for the phenomenon known as **Hoisting**.
+</Note>
+
+### 2. Execution Phase
+
+The engine runs through the code line by line, assigning actual values to variables and executing function calls.
+
+## Mental Model: The Call Stack
+
+Execution contexts are managed by the **Call Stack**. The stack tracks where we are in the program.
+
+<CodePlayground
+  title="Call Stack Example"
+  code={`function first() {\n  console.log("First starts");\n  second();\n  console.log("First ends");\n}\n\nfunction second() {\n  console.log("Second runs");\n}\n\nfirst();`}
+  language="javascript"
+/>
+
+**Step-by-Step Execution:**
+
+1. The Global Execution Context is created and pushed to the stack.
+2. We call `first()`. A new Function Execution Context is created and pushed onto the stack.
+3. `first()` calls `second()`. Another context is created and pushed.
+4. `second()` finishes. Its context is popped off the stack.
+5. `first()` finishes. Its context is popped.
+6. The Global context remains until the program ends.
+
+<TryInSimulator code={`function first() {\n  console.log("First starts");\n  second();\n  console.log("First ends");\n}\n\nfunction second() {\n  console.log("Second runs");\n}\n\nfirst();`} />
+
+## Summary
+
+- The **Global Execution Context** is the foundation.
+- Every function call creates a new **Function Execution Context**.
+- The **Call Stack** manages these contexts, ensuring they run in the correct LIFO (Last-In-First-Out) order.

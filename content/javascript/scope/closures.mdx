@@ -1,0 +1,66 @@
+---
+title: "Closures"
+slug: "closures"
+category: "Execution & Scope"
+difficulty: "advanced"
+estimatedTime: 20
+order: 4
+description: "Master one of JavaScript's most powerful and misunderstood features."
+---
+
+# Closures
+
+A **closure** is a function that remembers its outer variables and can access them. In JavaScript, almost all functions naturally form closures.
+
+Because you now understand the [Lexical Environment](/learn/javascript/scope/lexical-environment), closures will make perfect sense!
+
+## The Magic of Closures
+
+When a function finishes executing, its Execution Context is popped off the Call Stack. Normally, you would expect its local variables (its Lexical Environment) to be garbage collected and destroyed.
+
+However, if a function inside that context was returned and is still referenced elsewhere, it **retains a reference to its outer Lexical Environment**.
+
+<CodePlayground
+  title="Basic Closure Example"
+  code={`function outer() {\n  let count = 0;\n\n  return function inner() {\n    count++;\n    console.log(count);\n  };\n}\n\nconst counter = outer();\n\ncounter();\ncounter();`}
+  language="javascript"
+/>
+
+### Step-by-Step Execution:
+
+1. `outer()` is called. A new Lexical Environment is created with `count = 0`.
+2. `outer()` returns the `inner` function.
+3. The Execution Context for `outer()` is popped off the Call Stack.
+4. We assign the returned `inner` function to the `counter` variable.
+5. We call `counter()`. The `inner` function runs.
+6. The `inner` function looks for `count`. It doesn't find it locally.
+7. It follows its **Outer Environment Reference**—which still points to the Lexical Environment created by `outer()`—and finds `count`.
+
+<TryInSimulator code={`function outer() {\n  let count = 0;\n  return function inner() {\n    count++;\n    console.log(count);\n  };\n}\nconst counter = outer();\ncounter();`} />
+
+## Why Does It Matter?
+
+Closures are everywhere in modern JavaScript. They allow for:
+
+1. **Data Privacy / Encapsulation:** You can create variables that cannot be accessed or modified from the outside except through specific functions.
+2. **Currying and Partial Application:** Returning functions that remember previously passed arguments.
+3. **Event Handlers and Callbacks:** Remembering the context in which they were created.
+
+## Common Mistakes: Loops and Closures
+
+A classic interview question involves closures inside a loop using `var` instead of `let`.
+
+<CodePlayground
+  title="The Loop Trap"
+  code={`for (var i = 1; i <= 3; i++) {\n  setTimeout(function() {\n    console.log(i);\n  }, 1000);\n}\n// Prints 4, 4, 4 instead of 1, 2, 3`}
+/>
+
+Because `var` is function-scoped (or globally scoped here), there is only *one* `i` variable. By the time the timeouts run, the loop has finished and `i` is 4.
+
+Changing `var` to `let` fixes this, because `let` creates a **new Lexical Environment** for every iteration of the loop!
+
+## Summary
+
+- A closure is a function combined with the Lexical Environment in which it was declared.
+- Closures allow functions to remember and access variables from their outer scope even after the outer function has finished executing.
+- This happens because the function retains an internal reference to that outer environment.
