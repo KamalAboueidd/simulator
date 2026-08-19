@@ -133,7 +133,7 @@ If you start a `setInterval` that references a large object, but you forget to c
     "Only if you explicitly call delete on the object first."
   ]}
   answer="Option 2"
-  explanation="Modern JavaScript uses Mark-and-Sweep, not Reference Counting. As long as the "island" of circular references is disconnected from the Global Root, the Mark phase will never find it, and the Sweep phase will delete it."
+  explanation="Modern JavaScript uses Mark-and-Sweep, not Reference Counting. As long as the 'island' of circular references is disconnected from the Global Root, the Mark phase will never find it, and the Sweep phase will delete it."
 />
 
 ## Summary
