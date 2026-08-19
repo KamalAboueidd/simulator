@@ -9,4 +9,4 @@ export default function EditorSkeleton() {
   );
 }
 
-// hello
+// hello JS PLATFORM
