@@ -1,0 +1,144 @@
+---
+title: "Memory & Garbage Collection"
+slug: "memory-management"
+category: "JS ENGINE & RUNTIME"
+difficulty: "Advanced"
+estimatedTime: 25
+order: 5
+description: "Understand the Stack vs Heap, V8's Generational Garbage Collector, the Mark-and-Sweep algorithm, and how to prevent memory leaks."
+---
+
+# Memory & Garbage Collection
+
+When you declare variables, create objects, or define functions in JavaScript, the engine must allocate physical RAM on your computer to store them. 
+
+Because JavaScript is a memory-managed (garbage-collected) language, developers rarely think about memory allocation directly. However, understanding exactly how the V8 Engine stores data and how the Garbage Collector (GC) frees it is critical for writing high-performance, leak-free applications.
+
+## Learning Objectives
+
+By the end of this topic, you will understand:
+1. The conceptual difference between Stack and Heap memory.
+2. The concept of "Reachability" in Garbage Collection.
+3. How V8's Generational Garbage Collector (Orinoco) works.
+4. The most common causes of memory leaks in JavaScript.
+
+---
+
+## 1. Stack vs Heap (The Mental Model)
+
+The JavaScript runtime conceptually divides memory into two regions: the **Stack** and the **Heap**.
+
+<Comparison 
+  leftTitle="The Stack (Static Memory)"
+  leftContent={<ul><li>Used for <strong>Execution Contexts</strong> and <strong>Primitive values</strong> (numbers, booleans, strings).</li><li>Memory size is fixed and known at compile time.</li><li>Extremely fast allocation and deallocation (automatic via popping).</li></ul>}
+  rightTitle="The Heap (Dynamic Memory)"
+  rightContent={<ul><li>Used for <strong>Objects, Arrays, and Functions</strong> (Reference types).</li><li>Memory size is dynamic and can grow at runtime.</li><li>Slower allocation. Requires the Garbage Collector to free memory.</li></ul>}
+/>
+
+When you create an object, the actual data is stored in the Heap, but a *reference* (a pointer/memory address) to that object is stored on the Stack.
+
+### The Closure Misconception
+
+<Callout title="V8 Implementation Reality Check">
+  It is a common textbook simplification to say "all primitives go on the Stack." In reality, if a primitive value is part of a <strong>Closure</strong> (referenced by a nested function that outlives its parent), the V8 engine will allocate that primitive on the <strong>Heap</strong> so it survives after the parent's Stack Frame is popped! Never assume implementation details are absolute language rules.
+</Callout>
+
+---
+
+## 2. Reachability & The Garbage Collector
+
+How does JavaScript know when it is safe to delete an object from the Heap? It uses the concept of **Reachability**.
+
+An object is considered "reachable" (and therefore *cannot* be garbage collected) if it is:
+1. Part of the **Root**: Global variables (`window`, `global`), or local variables currently active in the Call Stack.
+2. Referenced by another reachable object (e.g., an object inside an array that is in the global scope).
+
+If an object loses all references connecting it to the Root, it becomes **unreachable**. The Garbage Collector will eventually destroy it and reclaim its memory.
+
+<CodePlayground 
+  title="Reachability and Reference Changing"
+  code={`let user = { name: "Alice" }; 
+// The object { name: "Alice" } is created in the Heap.
+// 'user' is a reference on the Stack pointing to it.
+
+let admin = user;
+// 'admin' now also points to the exact same object.
+
+user = null;
+// 'user' no longer points to the object.
+// But is it Garbage Collected? NO! 
+// 'admin' still holds a reference. It is still reachable!
+
+admin = null;
+// The object { name: "Alice" } has zero references.
+// It is now unreachable. The Garbage Collector will destroy it.`}
+/>
+
+---
+
+## 3. V8's Generational Garbage Collector
+
+V8's Garbage Collector (named **Orinoco**) is a *Generational* collector. It relies on the "Generational Hypothesis," which states: **Most objects die young.**
+
+V8 splits the Heap into two main generations:
+
+### 1. The Nursery (Young Generation)
+When you create a new object, it is placed here. The Nursery is small (usually 1-8 MB) and fills up very quickly.
+When it is full, V8 runs a **Minor GC (Scavenger)**. 
+- It quickly scans for unreachable objects and deletes them. 
+- Surviving objects are moved to an intermediate space.
+- If an object survives two Minor GCs, it is "promoted" to the Old Generation.
+
+### 2. The Old Generation
+Objects that live a long time (like global configurations, cached data, or persistent DOM nodes) are moved here. 
+When the Old Generation gets full, V8 runs a **Major GC (Mark-and-Sweep)**.
+- **Mark Phase:** V8 pauses execution, starts at the Root, and traverses every single reference, "marking" all reachable objects.
+- **Sweep Phase:** It scans the Heap memory and deletes anything that was not marked.
+- **Compact Phase:** It defragments the memory, packing surviving objects tightly together to prevent gaps.
+
+<Tip>
+  Major GCs can cause "Stop-The-World" pauses, where your entire application freezes for a few milliseconds while the Sweep runs. V8 minimizes this by running parts of the Mark-and-Sweep concurrently on background threads!
+</Tip>
+
+---
+
+## 4. Common Memory Leaks
+
+A memory leak occurs when an object is no longer needed by your application, but it is accidentally still referenced by the Root, preventing the GC from deleting it.
+
+### Accidental Global Variables
+If you forget to declare a variable with `let`, `const`, or `var` in non-strict mode, it becomes a property of the global object. Globals are never garbage collected until the app closes.
+
+### Forgotten Timers or Callbacks
+If you start a `setInterval` that references a large object, but you forget to call `clearInterval`, the interval continues running in the background, keeping the object reachable forever.
+
+<CodeExample code={`function startPolling(heavyObject) {
+  setInterval(() => {
+    // heavyObject is captured in this closure!
+    console.log(heavyObject.status);
+  }, 1000);
+}
+// Even if you delete all references to heavyObject elsewhere, 
+// the timer will keep it alive forever!`} language="javascript" />
+
+---
+
+## Interview Questions
+
+<Quiz 
+  question="If an object has no references to it from the Root, but it holds a reference to ITSELF (a circular reference), will it be garbage collected?"
+  options={[
+    "No. Because its internal reference count is 1, it will never be collected.",
+    "Yes. The Mark-and-Sweep algorithm traces from the Root. Since it cannot be reached from the Root, the circular reference is ignored and both are collected.",
+    "Only if you explicitly call delete on the object first."
+  ]}
+  answer="Option 2"
+  explanation="Modern JavaScript uses Mark-and-Sweep, not Reference Counting. As long as the "island" of circular references is disconnected from the Global Root, the Mark phase will never find it, and the Sweep phase will delete it."
+/>
+
+## Summary
+
+- The **Stack** holds primitives and Execution Contexts; the **Heap** holds dynamically sized objects and arrays.
+- The **Garbage Collector (GC)** frees memory by identifying **unreachable** objects.
+- V8 uses a **Generational GC**: young objects die quickly in the Nursery (Minor GC), while long-lived objects are moved to the Old Generation (Major GC / Mark-and-Sweep).
+- **Memory leaks** happen when you accidentally keep references (like global variables or forgotten intervals) to objects you no longer need.

@@ -1,0 +1,141 @@
+---
+title: "The Call Stack"
+slug: "call-stack"
+category: "JS ENGINE & RUNTIME"
+difficulty: "Advanced"
+estimatedTime: 15
+order: 4
+description: "Understand the LIFO data structure that manages Execution Contexts and prevents infinite recursion from crashing your computer."
+---
+
+# The Call Stack
+
+JavaScript is a **single-threaded** language. This means it has only one thread of execution, and therefore, it can only do one thing at a time. The mechanism it uses to keep track of *where it is* in the program and *what function is currently running* is called the **Call Stack**.
+
+## Learning Objectives
+
+By the end of this topic, you will understand:
+1. The relationship between Execution Contexts and the Call Stack.
+2. The LIFO (Last-In-First-Out) stack structure.
+3. How function returns resolve stack frames.
+4. What actually causes a "Maximum call stack size exceeded" error.
+
+---
+
+## 1. What is the Call Stack?
+
+The Call Stack is a data structure within the JavaScript engine (like V8) that records the current position of the program. 
+
+Every time a function is invoked, an **Execution Context** is created. But where is this context stored? It is pushed onto the top of the Call Stack as a **Stack Frame**.
+
+The stack operates on a **LIFO (Last-In-First-Out)** principle. This means:
+- The function at the *top* of the stack is the one currently executing.
+- The engine cannot resume the function below it until the top function `returns` and is popped off the stack.
+
+<Comparison 
+  leftTitle="Pushing to the Stack"
+  leftContent={<p>When a function is called, a new Execution Context is created and pushed onto the top of the stack. The engine begins executing this new function.</p>}
+  rightTitle="Popping from the Stack"
+  rightContent={<p>When a function hits a <code>return</code> statement (or reaches its closing brace), its Execution Context is destroyed and popped off the stack. The engine resumes the function directly below it.</p>}
+/>
+
+---
+
+## 2. Step-by-Step Execution
+
+Let's trace a program to see how the stack grows and shrinks.
+
+<CodePlayground 
+  title="Tracing Stack Frames"
+  code={`function multiply(a, b) {
+  return a * b; // Step 4
+}
+
+function square(n) {
+  return multiply(n, n); // Step 3
+}
+
+function printSquare(n) {
+  let result = square(n); // Step 2
+  console.log(result); // Step 5
+}
+
+printSquare(5); // Step 1`}
+/>
+
+### The Stack Trace:
+
+1. **Global Execution Context** is created and pushed. `printSquare(5)` is called.
+2. **`printSquare` Execution Context** is pushed to the top of the stack. It calls `square(5)`.
+3. **`square` Execution Context** is pushed to the top. It calls `multiply(5, 5)`.
+4. **`multiply` Execution Context** is pushed to the top. It calculates `25` and `return`s.
+   - *POP!* `multiply` is removed from the stack.
+5. **`square`** resumes, receives `25`, and `return`s.
+   - *POP!* `square` is removed from the stack.
+6. **`printSquare`** resumes, receives `25`, calls `console.log(25)` (pushing and popping `console.log`), and finishes.
+   - *POP!* `printSquare` is removed.
+7. The **Global Execution Context** remains until the script entirely finishes or the tab is closed.
+
+---
+
+## 3. Stack Overflow
+
+The Call Stack does not have infinite memory. In V8 (Google Chrome/Node.js), the Call Stack is limited to a specific size (usually around 10,000 frames, depending on the environment and frame size).
+
+If you write a recursive function without a proper **base case** (an exit condition), it will call itself infinitely. Each call pushes a new Execution Context onto the stack. Eventually, the stack runs out of memory.
+
+<CodePlayground 
+  title="Stack Overflow Demonstration"
+  code={`let count = 0;
+
+function inception() {
+  count++;
+  // Infinite recursion: no base case to stop!
+  inception(); 
+}
+
+try {
+  inception();
+} catch (error) {
+  console.error(error.message);
+  console.log("Frames created before crash:", count);
+}`}
+/>
+
+When you run this code, it will crash and throw a `RangeError: Maximum call stack size exceeded`. V8 throws this error explicitly to prevent the browser tab from completely crashing your computer due to an Out of Memory (OOM) error.
+
+---
+
+## Try It in Simulator
+
+Want to visualize the LIFO data structure? Use the Runtime Simulator. Open the "Call Stack" panel on the right side and step into the functions slowly. You will visually see the frames stack on top of each other!
+
+<TryInSimulator 
+  title="Visualizing LIFO"
+  code={`function three() { return "Done!"; }
+function two() { return three(); }
+function one() { return two(); }
+one();`}
+/>
+
+---
+
+## Interview Questions
+
+<Quiz 
+  question="If an asynchronous function like setTimeout is called, does its callback go directly onto the Call Stack?"
+  options={[
+    "Yes, immediately.",
+    "No, it goes to the Macrotask Queue, and the Event Loop pushes it to the Call Stack only when the stack is completely empty.",
+    "No, it creates a second Call Stack to run concurrently."
+  ]}
+  answer="Option 2"
+  explanation="JavaScript is strictly single-threaded. Asynchronous callbacks are stored in queues. The Event Loop waits until the Call Stack is entirely empty (the Global Execution Context completes its synchronous pass) before pushing the callback onto the stack."
+/>
+
+## Summary
+
+- The **Call Stack** is a LIFO data structure that manages Execution Contexts.
+- Only the function at the **top** of the stack is actively executing.
+- `return` statements pop frames off the stack, resuming the function below.
+- Infinite recursion causes a **Stack Overflow**, triggering a `RangeError`.

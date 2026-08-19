@@ -1,0 +1,164 @@
+---
+title: "Lexical Environment & Scope"
+slug: "lexical-environment"
+category: "JS ENGINE & RUNTIME"
+difficulty: "Advanced"
+estimatedTime: 25
+order: 3
+description: "Look inside the Lexical Environment to understand how JavaScript resolves variables using Environment Records and the Scope Chain."
+---
+
+# Lexical Environment & Scope
+
+When an Execution Context is created, the JavaScript engine also creates a corresponding **Lexical Environment**. If the Execution Context is the "box" where your code runs, the Lexical Environment is the actual dictionary inside that box that keeps track of your variables.
+
+Understanding the Lexical Environment is the key to mastering Scope and Closures.
+
+## Learning Objectives
+
+By the end of this topic, you will understand:
+1. The structure of a Lexical Environment (Environment Record + Outer Reference).
+2. The difference between Lexical Scope and Dynamic Scope.
+3. How the Engine traverses the Scope Chain to resolve identifiers.
+4. How variable shadowing works.
+
+---
+
+## 1. What is a Lexical Environment?
+
+According to the ECMAScript specification, a Lexical Environment is a specification type used to define the association of Identifiers (variable names) to specific variables and functions based upon the lexical nesting structure of ECMAScript code.
+
+A Lexical Environment consists of two main parts:
+
+### A. The Environment Record
+This is the actual memory space where variable and function declarations are stored.
+- **Declarative Environment Record:** Stores variables (`let`, `const`, `var`) and function declarations. Used in functions and catch blocks.
+- **Object Environment Record:** Used primarily in the Global Execution Context to bind variables to the global object (e.g., `window`).
+
+### B. The Outer Environment Reference
+This is a hidden reference (pointer) to the Lexical Environment of the parent scope. This pointer is what enables the **Scope Chain**.
+
+<Callout title="Lexical = Physical Location">
+  "Lexical" refers to the physical location of the code in your source file. Lexical Scope means that scope is determined by where the function was written, not where it was invoked.
+</Callout>
+
+---
+
+## 2. The Scope Chain (Identifier Resolution)
+
+When the JavaScript engine needs to find the value of a variable, it performs a process called **Identifier Resolution**.
+
+1. It looks in the **current** Environment Record.
+2. If it finds the variable, it uses it.
+3. If it does not find the variable, it follows the **Outer Environment Reference** to the parent Lexical Environment.
+4. It repeats this process until it reaches the Global Lexical Environment.
+5. If it reaches the Global Lexical Environment and still cannot find the variable, it throws a `ReferenceError`.
+
+<CodePlayground 
+  title="Traversing the Scope Chain"
+  code={`const globalVar = "I am Global";
+
+function outer() {
+  const outerVar = "I am Outer";
+
+  function inner() {
+    const innerVar = "I am Inner";
+    
+    // Identifier Resolution in action:
+    console.log(innerVar);  // Found in inner environment
+    console.log(outerVar);  // Found via outer reference
+    console.log(globalVar); // Found via global reference
+  }
+
+  inner();
+}
+
+outer();`}
+/>
+
+### Variable Shadowing
+If a variable with the same name exists in multiple nested environments, the engine stops searching as soon as it finds the first match. The inner variable "shadows" the outer variable.
+
+<CodePlayground 
+  title="Variable Shadowing"
+  code={`const message = "Global Message";
+
+function printMessage() {
+  const message = "Local Message"; // Shadows the global variable
+  console.log(message);
+}
+
+printMessage();`}
+/>
+
+<ExpectedOutput output={`Local Message`} />
+
+---
+
+## 3. Lexical Scope vs Dynamic Scope
+
+JavaScript uses Lexical Scope. The scope of a function is defined by where it is authored, completely ignoring where it is called from. 
+
+Predict the output of this code:
+
+<CodePlayground 
+  title="Lexical Scope Demonstration"
+  code={`const name = "Alice";
+
+function printName() {
+  console.log(name);
+}
+
+function run() {
+  const name = "Bob";
+  printName(); // Where is this invoked? Doesn't matter!
+}
+
+run();`}
+/>
+
+<ExpectedOutput output={`Alice`} />
+
+Even though `printName()` is called inside `run()` where `name = "Bob"`, it prints `"Alice"`. Why? Because `printName` was *lexically authored* in the global scope. Its Outer Environment Reference points to the Global Lexical Environment, where `name` is `"Alice"`.
+
+---
+
+## Try It in Simulator
+
+Want to see the Environment Records in real-time? Use the Runtime Simulator to step through the code and watch the Scope Chain update as you dive deeper into nested functions.
+
+<TryInSimulator 
+  title="Visualize Environment Records"
+  code={`let a = 1;
+function one() {
+  let b = 2;
+  function two() {
+    let c = 3;
+    console.log(a + b + c);
+  }
+  two();
+}
+one();`}
+/>
+
+---
+
+## Interview Questions
+
+<Quiz 
+  question="When does the Engine determine the Lexical Scope of a function?"
+  options={[
+    "During the Execution Phase, when the function is called.",
+    "During the Creation Phase, when the function is parsed and stored in memory.",
+    "During JIT compilation only."
+  ]}
+  answer="Option 2"
+  explanation="Lexical Scope is determined statically based on the physical placement of the code. The Outer Environment Reference is attached to the function object during the Creation Phase, long before the function is actually executed."
+/>
+
+## Summary
+
+- A **Lexical Environment** consists of an **Environment Record** and an **Outer Environment Reference**.
+- **Lexical Scope** means scope is determined by where functions are written in the source code.
+- **Identifier Resolution** is the process of traveling up the **Scope Chain** until a variable is found.
+- **Shadowing** occurs when a local variable shares a name with a variable in an outer scope, blocking access to the outer variable.

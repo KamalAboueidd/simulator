@@ -9,12 +9,18 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { ConsoleEntry } from '@/types/engine';
 import { SimulatorContext } from '@/components/mdx/SimulatorContext';
 
+interface NavigationData {
+  prev: { title: string; url: string } | null;
+  next: { title: string; url: string } | null;
+}
+
 interface DashboardClientProps {
   children: React.ReactNode;
   frontmatter: any;
+  navigation: NavigationData;
 }
 
-export default function DashboardClient({ children, frontmatter }: DashboardClientProps) {
+export default function DashboardClient({ children, frontmatter, navigation }: DashboardClientProps) {
   const [code, setCode] = useState('');
   const [isEditorOpen, setIsEditorOpen] = useState(false);
   const [logs, setLogs] = useState<ConsoleEntry[]>([]);
@@ -97,7 +103,7 @@ export default function DashboardClient({ children, frontmatter }: DashboardClie
           
           {/* Left: Documentation Panel */}
           <div className={`flex-1 flex flex-col min-h-0 min-w-0 transition-all duration-500 ease-in-out ${isEditorOpen ? 'hidden md:flex md:w-[55%] lg:w-[60%] border-r border-neutral-200 dark:border-[#222222]' : 'w-full'}`}>
-             <DocumentationPanel frontmatter={frontmatter}>
+             <DocumentationPanel frontmatter={frontmatter} navigation={navigation}>
                {children}
              </DocumentationPanel>
           </div>

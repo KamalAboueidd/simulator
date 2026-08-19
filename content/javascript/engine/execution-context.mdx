@@ -1,68 +1,154 @@
 ---
 title: "Execution Context"
 slug: "execution-context"
-category: "Execution & Scope"
-difficulty: "intermediate"
-estimatedTime: 15
+category: "JS ENGINE & RUNTIME"
+difficulty: "Advanced"
+estimatedTime: 20
 order: 2
-description: "Learn how the JavaScript engine creates environments to execute your code."
+description: "Master the Global and Function Execution Contexts. Learn exactly how memory is allocated during the Creation Phase and code is run during the Execution Phase."
 ---
 
 # Execution Context
 
-Everything in JavaScript happens inside an **Execution Context**. You can think of it as the environment or the box where your JavaScript code is evaluated and executed.
+Everything in JavaScript happens inside an **Execution Context**. You can think of an Execution Context as an abstract environment or a "box" where a piece of JavaScript code is evaluated and executed.
 
-## What is an Execution Context?
+Understanding the Execution Context is the absolute foundation for understanding Hoisting, Scope, Closures, and the `this` keyword.
 
-When the JavaScript engine starts reading your code, it creates a special environment. This environment handles the parsing, scoping, and execution of the code.
+## Learning Objectives
 
-There are two main types of Execution Contexts:
+By the end of this topic, you will understand:
+1. The difference between the Global Execution Context and Function Execution Contexts.
+2. The exact two-phase process the engine uses to run code: Creation Phase vs. Execution Phase.
+3. Why `var` behaves differently than `let` and `const` (Hoisting).
 
-1. **Global Execution Context (GEC):** The default context where your code starts. It creates a global object (like `window` in browsers) and the `this` keyword.
-2. **Function Execution Context (FEC):** Created *every time* a function is invoked.
+---
 
-## The Two Phases
+## 1. Types of Execution Contexts
 
-Every Execution Context goes through two distinct phases:
+There are primarily two types of Execution Contexts you need to care about in standard JavaScript:
 
-### 1. Creation Phase (Memory Creation)
+### Global Execution Context (GEC)
+This is the default, base context. The moment your JavaScript engine starts running your script, it creates the Global Execution Context. 
+- It creates a global object (e.g., `window` in the browser, `global` in Node.js).
+- It binds the `this` keyword to that global object.
+- **There is only ever ONE Global Execution Context in an application.**
 
-Before executing the code line by line, the engine scans the code and allocates memory for variables and functions.
+### Function Execution Context (FEC)
+Every time a function is **invoked (called)**, a brand new Execution Context is created specifically for that function.
+- Each function gets its own context.
+- The context is destroyed (popped off the stack) when the function finishes executing.
 
-- **Variables** (declared with `var`) are set to `undefined`. (Variables with `let`/`const` are placed in the Temporal Dead Zone).
-- **Functions** are stored in their entirety.
+---
 
-<Note>
-This creation phase is the reason for the phenomenon known as **Hoisting**.
-</Note>
+## 2. The Two Phases of an Execution Context
 
-### 2. Execution Phase
+The biggest misconception in JavaScript is that the engine executes code line-by-line from top to bottom immediately. This is false. When an Execution Context is created, it goes through **two distinct phases**.
 
-The engine runs through the code line by line, assigning actual values to variables and executing function calls.
+### Phase 1: The Creation Phase (Memory Allocation)
+Before executing a single line of code, the engine scans the code to set up the environment.
+1. It creates the **Lexical Environment** (which holds variables and functions).
+2. It determines the value of `this`.
+3. It sets up the **Outer Environment Reference** (for scope chaining).
+4. **Hoisting occurs here:** The engine allocates memory for variable and function declarations. 
+   - `function` declarations are stored in their entirety.
+   - `var` declarations are allocated memory and initialized to `undefined`.
+   - `let` and `const` declarations are allocated memory but remain *uninitialized* (they enter the Temporal Dead Zone).
 
-## Mental Model: The Call Stack
+### Phase 2: The Execution Phase
+Once the Creation Phase is complete, the engine runs the code line-by-line. This is when values are actually assigned to variables, and functions are executed.
 
-Execution contexts are managed by the **Call Stack**. The stack tracks where we are in the program.
+<Callout title="Hoisting is a Phase, not a physical movement">
+  You often hear that "JavaScript moves declarations to the top of the file." This is not true! The code isn't physically moved anywhere. "Hoisting" is just the natural result of the engine parsing the code and allocating memory in the Creation Phase *before* it begins the Execution Phase.
+</Callout>
 
-<CodePlayground
-  title="Call Stack Example"
-  code={`function first() {\n  console.log("First starts");\n  second();\n  console.log("First ends");\n}\n\nfunction second() {\n  console.log("Second runs");\n}\n\nfirst();`}
-  language="javascript"
+---
+
+## 3. Step-by-Step Execution
+
+Let's look at exactly what the engine does when it encounters this code. Try predicting the output before looking at the explanation.
+
+<CodePlayground 
+  title="Creation vs Execution Phase"
+  code={`console.log(greeting); 
+// console.log(name); // Uncommenting this throws a ReferenceError!
+
+var greeting = "Hello";
+let name = "Alice";
+
+function sayHi() {
+  var reply = "Hi there!";
+  return reply;
+}
+
+console.log(greeting);`}
 />
 
-**Step-by-Step Execution:**
+### Trace: Global Execution Context
 
-1. The Global Execution Context is created and pushed to the stack.
-2. We call `first()`. A new Function Execution Context is created and pushed onto the stack.
-3. `first()` calls `second()`. Another context is created and pushed.
-4. `second()` finishes. Its context is popped off the stack.
-5. `first()` finishes. Its context is popped.
-6. The Global context remains until the program ends.
+**Creation Phase:**
+1. Memory allocated for `greeting`. Initialized to `undefined` (because it's `var`).
+2. Memory allocated for `name`. *Uninitialized* (because it's `let`).
+3. Memory allocated for `sayHi`. The entire function body is stored in memory.
 
-<TryInSimulator code={`function first() {\n  console.log("First starts");\n  second();\n  console.log("First ends");\n}\n\nfunction second() {\n  console.log("Second runs");\n}\n\nfirst();`} />
+**Execution Phase:**
+1. Line 1: `console.log(greeting)` runs. Since `greeting` was initialized to `undefined` in the creation phase, it prints `undefined`.
+2. Line 4: `greeting = "Hello"`. The value in memory is updated.
+3. Line 5: `name = "Alice"`. The variable `name` is now initialized and assigned.
+4. Line 7-10: The engine skips the function definition because it already stored it during the creation phase.
+5. Line 12: `console.log(greeting)` runs. It prints `"Hello"`.
+
+<ExpectedOutput output={`undefined\nHello`} />
+
+---
+
+## 4. `var` vs `let` / `const`
+
+Why does accessing `var` before its declaration return `undefined`, but accessing `let` throws an error?
+
+<Comparison 
+  leftTitle="var (Function Scope)"
+  leftContent={<p>During the Creation Phase, <code>var</code> is initialized to <code>undefined</code>. You can access it before its line of code runs, resulting in unexpected behavior.</p>}
+  rightTitle="let / const (Block Scope)"
+  rightContent={<p>During the Creation Phase, memory is allocated, but the variable is left <strong>uninitialized</strong>. Attempting to access it before its line of code runs throws a <code>ReferenceError</code>. This restricted period is called the <strong>Temporal Dead Zone (TDZ)</strong>.</p>}
+/>
+
+---
+
+## Try It in Simulator
+
+Want to *see* the Creation Phase in action? Use the Runtime Simulator. Step through the code and watch how variables are initialized to `undefined` before line 1 even executes!
+
+<TryInSimulator 
+  title="Visualizing the Execution Context"
+  code={`var a = 10;
+
+function multiply(num) {
+  var result = num * 2;
+  return result;
+}
+
+var b = multiply(a);`}
+/>
+
+---
+
+## Interview Questions
+
+<Quiz 
+  question="What happens if you invoke a function declaration BEFORE it is defined in the source code?"
+  options={[
+    "It throws a ReferenceError.",
+    "It returns undefined.",
+    "It executes perfectly fine."
+  ]}
+  answer="Option 3"
+  explanation="Function declarations are completely stored in memory during the Creation Phase of the Execution Context. When the Execution Phase begins, the function is already fully available to be called, regardless of where it physically appears in the file."
+/>
 
 ## Summary
 
-- The **Global Execution Context** is the foundation.
-- Every function call creates a new **Function Execution Context**.
-- The **Call Stack** manages these contexts, ensuring they run in the correct LIFO (Last-In-First-Out) order.
+- The **Global Execution Context** is created when the script starts.
+- A **Function Execution Context** is created every time a function is *invoked*.
+- The **Creation Phase** allocates memory for variables and functions (Hoisting).
+- The **Execution Phase** runs the code line-by-line and assigns values.
+- `var` is initialized to `undefined` during creation; `let` and `const` remain uninitialized in the TDZ.

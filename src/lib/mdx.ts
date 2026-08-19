@@ -1,8 +1,14 @@
 import fs from 'fs';
 import path from 'path';
 import matter from 'gray-matter';
+import GithubSlugger from 'github-slugger';
 
 const contentDirectory = path.join(process.cwd(), 'content');
+
+export interface LessonSection {
+  id: string;
+  title: string;
+}
 
 export interface LessonFrontmatter {
   title: string;
@@ -19,6 +25,7 @@ export interface LessonData {
   content: string;
   filePath: string;
   slugArray: string[];
+  sections: LessonSection[];
 }
 
 function getMdxFiles(dir: string, fileList: string[] = []): string[] {
@@ -48,11 +55,25 @@ export function getAllLessons(): LessonData[] {
     // Remove .mdx and split
     const slugArray = relativePath.replace(/\.mdx$/, '').split(path.sep);
 
+    // Extract H2 headings for TOC / Sections
+    const slugger = new GithubSlugger();
+    const sections: LessonSection[] = [];
+    const headingRegex = /^##\s+(.+)$/gm;
+    let match;
+    while ((match = headingRegex.exec(content)) !== null) {
+      const title = match[1].trim();
+      sections.push({
+        id: slugger.slug(title),
+        title
+      });
+    }
+
     return {
       frontmatter: data as LessonFrontmatter,
       content,
       filePath,
-      slugArray
+      slugArray,
+      sections
     };
   });
 
@@ -79,12 +100,15 @@ export function getSidebarConfig() {
     return acc;
   }, {} as Record<string, LessonData[]>);
 
-  // Define category order (optional, could be customized)
+  // Define category order as requested
   const categoryOrder = [
-    'Engine & Memory',
-    'Execution & Scope',
-    'Asynchronous JS',
-    'Advanced Patterns'
+    'JS ENGINE & RUNTIME',
+    'CLOSURES & FUNCTIONS',
+    'ASYNC JAVASCRIPT',
+    'OBJECTS & PROTOTYPES',
+    'ADVANCED LANGUAGE FEATURES',
+    'MODULES',
+    'ADVANCED BEHAVIOR'
   ];
 
   const sortedCategories = Object.keys(grouped).sort((a, b) => {
@@ -101,7 +125,8 @@ export function getSidebarConfig() {
     items: grouped[group].sort((a, b) => a.frontmatter.order - b.frontmatter.order).map(lesson => ({
       id: lesson.slugArray.join('/'),
       title: lesson.frontmatter.title,
-      slugArray: lesson.slugArray
+      slugArray: lesson.slugArray,
+      sections: lesson.sections
     }))
   }));
 }
