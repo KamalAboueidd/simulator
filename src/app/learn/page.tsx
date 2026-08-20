@@ -1,19 +1,12 @@
-import { redirect } from 'next/navigation';
-import { getAllLessons } from '@/lib/mdx';
+import React from 'react';
 
-export default function LearnIndexPage() {
-  // Redirect to the very first lesson
-  const lessons = getAllLessons();
-  
-  if (lessons.length > 0) {
-    const firstLessonUrl = `/learn/${lessons[0].slugArray.join('/')}`;
-    redirect(firstLessonUrl);
-  }
-  
-  // Fallback if no content exists
+export default function LearnPage() {
   return (
-    <div className="flex flex-1 items-center justify-center p-8 text-neutral-500">
-      No lessons available yet. Please add .mdx files to the content directory.
+    <div className="flex flex-1 items-center justify-center p-8 text-neutral-500 h-full min-h-[calc(100vh-56px)]">
+      <div className="text-center space-y-4">
+        <h1 className="text-3xl font-bold text-neutral-800 dark:text-neutral-200">Currently Worked On</h1>
+        <p className="text-neutral-500 dark:text-neutral-400">I am currently working on this section. Check back later!</p>
+      </div>
     </div>
   );
 }

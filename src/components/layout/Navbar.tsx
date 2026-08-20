@@ -70,7 +70,7 @@ export default function Navbar() {
       {/* Mobile Bottom Navigation Bar (Hidden on landing page) */}
       {pathname !== '/' && (
         <nav className="md:hidden fixed bottom-0 left-0 w-full z-50 border-t border-neutral-200 dark:border-[#222222] bg-white dark:bg-[#000000] pb-safe">
-          <div className="flex items-center justify-around h-16 px-2">
+          <div className="flex items-center justify-around h-16 px-1">
             {navLinks.map((link) => {
               const isActive = pathname.startsWith(link.path);
               const Icon = link.icon;
@@ -89,6 +89,11 @@ export default function Navbar() {
                 </Link>
               );
             })}
+            
+            {/* Theme Toggle (Mobile) */}
+            <div className="flex flex-col items-center justify-center h-full gap-1 scale-[0.85] sm:scale-100 origin-right">
+              <ThemeToggle />
+            </div>
           </div>
         </nav>
       )}

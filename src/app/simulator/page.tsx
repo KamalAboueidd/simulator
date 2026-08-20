@@ -59,7 +59,7 @@ export default function DashboardPage() {
           
           {/* Left: Editor */}
           <div className="h-[350px] md:h-auto flex-none md:flex-[3] bg-white dark:bg-[#000000] border border-neutral-200 dark:border-[#222222] rounded-xl overflow-hidden shadow-sm flex flex-col relative min-w-0">
-             <div className="bg-neutral-100 dark:bg-[#111111] px-2 md:px-4 py-1.5 md:py-2 border-b border-neutral-200 dark:border-[#222222] flex justify-between items-center shrink-0 min-w-0 overflow-x-auto custom-scrollbar gap-2 w-full">
+             <div className="bg-neutral-100 dark:bg-[#111111] px-2 md:px-4 py-1.5 md:py-2 border-b border-neutral-200 dark:border-[#222222] flex justify-between items-center shrink-0 min-w-0 overflow-visible relative z-20 gap-2 w-full">
                <h3 className="text-[10px] md:text-xs font-semibold tracking-wider md:tracking-widest capitalize text-emerald-600 dark:text-emerald-500 flex items-center gap-1.5 md:gap-2 whitespace-nowrap shrink-0">
                  <span className="w-1.5 h-1.5 md:w-2 md:h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                  JS Mastery Engine
@@ -136,7 +136,7 @@ export default function DashboardPage() {
            {/* Right Column: Queues & Memory Heap */}
            <div className="flex-none md:flex-[2] flex flex-col gap-4 min-w-[200px] md:overflow-y-auto custom-scrollbar pr-0 md:pr-2 pb-2 h-auto md:h-full order-3 md:order-3">
              {/* Queues */}
-             <div className="shrink-0 h-[250px] md:h-[350px] bg-white dark:bg-[#000000] border border-neutral-200 dark:border-[#222222] rounded-xl overflow-hidden shadow-sm flex flex-col">
+             <div className="shrink-0 h-[300px] md:h-[350px] bg-white dark:bg-[#000000] border border-neutral-200 dark:border-[#222222] rounded-xl overflow-hidden shadow-sm flex flex-col">
                <div className="bg-neutral-100 dark:bg-[#111111] px-4 py-2 border-b border-neutral-200 dark:border-[#222222] shrink-0">
                  <h3 className="text-xs font-semibold capitalize tracking-widest text-neutral-600 dark:text-neutral-400">Task Queues</h3>
                </div>
@@ -146,7 +146,7 @@ export default function DashboardPage() {
              </div>
 
              {/* Memory Heap */}
-             <div className="h-[250px] md:h-auto flex-none md:flex-1 flex flex-col min-h-0">
+             <div className="h-[200px] md:h-auto flex-none md:flex-1 flex flex-col min-h-0">
                <MemoryHeapVisualizer memoryHeap={memoryHeap} environments={environments} />
              </div>
            </div>
