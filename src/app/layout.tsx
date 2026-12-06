@@ -5,7 +5,6 @@ import "./globals.css";
 import { cn } from "@/lib/utils";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import Navbar from "@/components/layout/Navbar";
-import PageTransition from "@/components/layout/PageTransition";
 
 export const metadata: Metadata = {
   title: "JS-Mastery Engine",
@@ -33,14 +32,12 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          <PageTransition>
-            <div className="flex h-[100dvh] flex-col overflow-hidden">
-              <Navbar />
-              <div className="flex-1 flex flex-col min-h-0 overflow-y-auto">
-                {children}
-              </div>
+          <div className="flex h-[100dvh] flex-col overflow-hidden">
+            <Navbar />
+            <div className="flex-1 flex flex-col min-h-0 overflow-y-auto">
+              {children}
             </div>
-          </PageTransition>
+          </div>
         </ThemeProvider>
       </body>
     </html>
