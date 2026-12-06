@@ -7,7 +7,7 @@ import { ThemeProvider } from "@/components/ThemeProvider";
 import Navbar from "@/components/layout/Navbar";
 
 export const metadata: Metadata = {
-  title: "JS-Mastery Engine",
+  title: "Simulation JavaScript",
   description: "Interactive visualizer for JavaScript engine internals.",
 };
 
@@ -29,7 +29,8 @@ export default function RootLayout({
         <ThemeProvider
           attribute="class"
           defaultTheme="dark"
-          enableSystem
+          forcedTheme="dark"
+          enableSystem={false}
           disableTransitionOnChange
         >
           <div className="flex h-[100dvh] flex-col overflow-hidden">

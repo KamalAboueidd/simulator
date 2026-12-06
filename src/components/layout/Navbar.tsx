@@ -4,7 +4,6 @@ import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import Image from 'next/image';
-import { ThemeToggle } from '@/components/ThemeToggle';
 import { Code } from 'lucide-react';
 
 const GithubIcon = ({ className }: { className?: string }) => (
@@ -25,17 +24,17 @@ export default function Navbar() {
   return (
     <>
       {/* Top Navbar */}
-      <header className={`block z-50 w-full ${isLanding ? 'absolute top-0 left-0 bg-transparent border-transparent' : 'sticky top-0 backdrop-blur-md border-b border-neutral-200 dark:border-[#222222] bg-white/80 dark:bg-[#000000]/80'}`}>
+      <header className={`block z-50 w-full ${isLanding ? 'absolute top-0 left-0 bg-transparent border-transparent' : 'sticky top-0 border-b border-[var(--border)] bg-[var(--bg)]'}`}>
         <div className="flex h-14 items-center justify-between px-4 md:px-6 w-full">
           {/* Logo & Brand */}
           <div className="flex items-center gap-6">
-            <Link href="/" className="flex items-center ml-4 md:ml-8">
+            <Link href="/" className="flex items-center ml-4 md:ml-14">
               <Image src="/logo-js.png" alt="JS-Mastery Logo" width={56} height={56} className="object-contain" />
             </Link>
             
             {!isLanding && (
               <>
-                <div className="hidden md:block w-px h-4 bg-neutral-200 dark:bg-[#333333]" />
+                <div className="hidden md:block w-px h-4 bg-[var(--border)]" />
                 
                 {/* Main Navigation (Desktop) */}
                 <nav className="hidden md:flex items-center gap-1">
@@ -46,10 +45,10 @@ export default function Navbar() {
                       <Link
                         key={link.path}
                         href={link.path}
-                        className={`flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-medium transition-all ${
+                        className={`flex items-center gap-2 px-3 py-1.5 text-sm font-semibold ${
                           isActive 
-                            ? 'text-neutral-900 dark:text-white'
-                            : 'text-neutral-600 hover:text-neutral-900 dark:text-[#a1a1a1] dark:hover:text-white'
+                            ? 'text-[var(--text)]'
+                            : 'text-[var(--text-muted)] hover:text-[var(--text)]'
                         }`}
                       >
                         <Icon className="w-4 h-4" />
@@ -62,25 +61,24 @@ export default function Navbar() {
             )}
           </div>
 
-          <div className="flex items-center gap-3 md:gap-4 mr-4 md:mr-8">
+          <div className="flex items-center gap-3 md:gap-4 mr-4 md:mr-14">
             <a
               href="https://github.com/KamalAboueidd"
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Star repo on GitHub"
-              className="inline-flex items-center gap-2 text-sm font-sans font-medium tracking-tight text-neutral-400 hover:text-[#F7DF1E] transition-colors"
+              className="inline-flex items-center gap-2 text-sm font-sans font-semibold tracking-tight text-[var(--text)] hover:text-[#F7DF1E]"
             >
               <span>Star repo</span>
               <GithubIcon className="w-5 h-5" />
             </a>
-            {!isLanding && <ThemeToggle />}
           </div>
         </div>
       </header>
 
       {/* Mobile Bottom Navigation Bar (Hidden on landing page) */}
       {pathname !== '/' && (
-        <nav className="md:hidden fixed bottom-0 left-0 w-full z-50 border-t border-neutral-200 dark:border-[#222222] bg-white dark:bg-[#000000] pb-safe">
+        <nav className="md:hidden fixed bottom-0 left-0 w-full z-50 border-t border-[var(--border)] bg-[var(--bg)] pb-safe">
           <div className="flex items-center justify-around h-16 px-1">
             {navLinks.map((link) => {
               const isActive = pathname.startsWith(link.path);
@@ -89,22 +87,17 @@ export default function Navbar() {
                 <Link
                   key={link.path}
                   href={link.path}
-                  className={`flex flex-col items-center justify-center w-full h-full gap-1 transition-colors ${
+                  className={`flex flex-col items-center justify-center w-full h-full gap-1 ${
                     isActive
-                      ? 'text-emerald-600 dark:text-emerald-500'
-                      : 'text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white'
+                      ? 'text-[var(--text)]'
+                      : 'text-[var(--text-muted)] hover:text-[var(--text)]'
                   }`}
                 >
-                  <Icon className={`w-5 h-5 ${isActive ? 'animate-pulse' : ''}`} />
+                  <Icon className="w-5 h-5" />
                   <span className="text-[10px] font-semibold tracking-wide uppercase">{link.name}</span>
                 </Link>
               );
             })}
-            
-            {/* Theme Toggle (Mobile) */}
-            <div className="flex flex-col items-center justify-center h-full gap-1 scale-[0.85] sm:scale-100 origin-right">
-              <ThemeToggle />
-            </div>
           </div>
         </nav>
       )}

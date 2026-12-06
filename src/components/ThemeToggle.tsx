@@ -13,29 +13,29 @@ export function ThemeToggle() {
   }, []);
 
   if (!mounted) {
-    return <div className="w-[88px] h-[32px] bg-neutral-100 dark:bg-[#111111] rounded-full border border-neutral-200 dark:border-[#222222]" />;
+    return <div className="w-[88px] h-[32px] bg-[var(--surface)] rounded-full border border-[var(--border)]" />;
   }
 
   return (
-    <div className="flex items-center gap-0.5 p-0.5 bg-neutral-100 dark:bg-[#111111] border border-neutral-200 dark:border-[#222222] rounded-full">
+    <div className="flex items-center gap-0.5 p-0.5 bg-[var(--surface)] border border-[var(--border)] rounded-full">
       <button
         onClick={() => setTheme('system')}
         title="System"
-        className={`p-1.5 rounded-full transition-all ${theme === 'system' ? 'bg-white dark:bg-[#333333] text-neutral-900 dark:text-white shadow-sm' : 'text-neutral-400 hover:text-neutral-900 dark:hover:text-white'}`}
+        className={`p-1.5 rounded-full cursor-pointer ${theme === 'system' ? 'bg-[var(--accent)] text-[var(--on-accent)]' : 'text-[var(--text-muted)] hover:text-[var(--text)]'}`}
       >
         <Monitor className="w-3.5 h-3.5" />
       </button>
       <button
         onClick={() => setTheme('light')}
         title="Light"
-        className={`p-1.5 rounded-full transition-all ${theme === 'light' ? 'bg-white dark:bg-[#333333] text-neutral-900 dark:text-white shadow-sm' : 'text-neutral-400 hover:text-neutral-900 dark:hover:text-white'}`}
+        className={`p-1.5 rounded-full cursor-pointer ${theme === 'light' ? 'bg-[var(--accent)] text-[var(--on-accent)]' : 'text-[var(--text-muted)] hover:text-[var(--text)]'}`}
       >
         <Sun className="w-3.5 h-3.5" />
       </button>
       <button
         onClick={() => setTheme('dark')}
         title="Dark"
-        className={`p-1.5 rounded-full transition-all ${theme === 'dark' ? 'bg-white dark:bg-[#333333] text-neutral-900 dark:text-white shadow-sm' : 'text-neutral-400 hover:text-neutral-900 dark:hover:text-white'}`}
+        className={`p-1.5 rounded-full cursor-pointer ${theme === 'dark' ? 'bg-[var(--accent)] text-[var(--on-accent)]' : 'text-[var(--text-muted)] hover:text-[var(--text)]'}`}
       >
         <Moon className="w-3.5 h-3.5" />
       </button>

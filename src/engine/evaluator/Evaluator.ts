@@ -188,9 +188,10 @@ export class Evaluator {
                  args.push(yield* this.evaluate(arg, envId));
               }
               if (propName === 'log') this.engine.log(args);
-              if (propName === 'error') this.engine.error(args);
-              if (propName === 'warn') this.engine.warn(args);
-              if (propName === 'info') this.engine.info(args);
+              else if (propName === 'error') this.engine.error(args);
+              else if (propName === 'warn') this.engine.warn(args);
+              else if (propName === 'info') this.engine.info(args);
+              else throw new TypeError(`console.${propName} is not a function`);
               yield;
               return undefined;
            }
@@ -234,6 +235,9 @@ export class Evaluator {
         }
 
         if (callNode.callee.type === 'Identifier') {
+           if (callNode.callee.name === 'fetch') {
+              throw new Error('fetch() is not supported in this offline simulator');
+           }
            if (callNode.callee.name === 'setTimeout') {
               const callbackObj = yield* this.evaluate(callNode.arguments[0], envId);
               const delayObj = callNode.arguments.length > 1 ? yield* this.evaluate(callNode.arguments[1], envId) : 0;

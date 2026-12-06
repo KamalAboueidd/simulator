@@ -7,6 +7,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 
 interface ControlBarProps {
   isRunning: boolean;
+  hasCode?: boolean;
   virtualTime?: number;
   canStepBackward?: boolean;
   canStepForward?: boolean;
@@ -55,23 +56,28 @@ function formatEventDescription(event: RuntimeEvent | null | undefined): string 
   }
 }
 
-export default function ControlBar({ isRunning, virtualTime, canStepBackward, canStepForward, hasHistory, eventLoopState, currentEvent, onRun, onPause, onResume, onDebug, onStep, onPrevStep, onReset }: ControlBarProps) {
+export default function ControlBar({ isRunning, hasCode = true, virtualTime, canStepBackward, canStepForward, hasHistory, eventLoopState, currentEvent, onRun, onPause, onResume, onDebug, onStep, onPrevStep, onReset }: ControlBarProps) {
+  const primaryBtnClass =
+    'flex items-center space-x-1.5 h-7 px-2.5 text-xs sm:h-8 sm:px-3 sm:text-sm bg-[var(--accent)] text-[var(--on-accent)] font-bold rounded-lg cursor-pointer disabled:opacity-40 disabled:pointer-events-none whitespace-nowrap focus-visible:outline-2 focus-visible:outline-[var(--accent)] focus-visible:outline-offset-2';
+  const secondaryBtnClass =
+    'flex items-center space-x-1.5 h-7 px-2.5 text-xs sm:h-8 sm:px-3 sm:text-sm bg-transparent border border-[var(--border)] text-[var(--text)] font-semibold rounded-lg cursor-pointer hover:bg-[var(--surface-2)] disabled:opacity-40 disabled:pointer-events-none whitespace-nowrap focus-visible:outline-2 focus-visible:outline-[var(--accent)] focus-visible:outline-offset-2';
+
   return (
-    <div className="flex items-center space-x-1.5 md:space-x-3 p-1.5 md:p-2 bg-transparent rounded-md overflow-visible w-auto">
+    <div className="flex items-center space-x-2 p-1 bg-transparent overflow-visible w-full">
       
       {/* DESKTOP CURRENT EXECUTION INDICATOR */}
-      <div className="hidden sm:flex items-center space-x-2 md:space-x-3 px-2 md:px-3 py-1 bg-white/50 dark:bg-black/20 border border-neutral-200/50 dark:border-neutral-800/50 rounded-md shadow-sm shrink-0">
+      <div className="hidden sm:flex items-center space-x-3 mr-auto shrink-0">
          <div className="flex flex-col justify-center">
-            <span className="text-[8px] uppercase tracking-wider text-neutral-400 font-bold mb-0.5 leading-none">Current Execution</span>
+            <span className="text-[11px] uppercase text-[var(--text-muted)] font-semibold mb-0.5 leading-none">Current Execution</span>
             <div className="flex items-center space-x-1.5">
-               <span className={`w-1.5 h-1.5 rounded-full ${isRunning ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'}`} />
+               <span className={`w-2 h-2 rounded-full ${isRunning ? 'bg-[var(--accent)]' : 'bg-[var(--text-muted)]'}`} />
                <AnimatePresence mode="popLayout">
                  <motion.span
                    key={currentEvent?.id || 'idle'}
                    initial={{ opacity: 0, y: -5 }}
                    animate={{ opacity: 1, y: 0 }}
                    exit={{ opacity: 0, y: 5 }}
-                   className="text-[10px] md:text-[11px] font-semibold text-neutral-700 dark:text-neutral-300 truncate max-w-[120px] leading-none"
+                   className="text-xs font-bold text-[var(--text)] truncate max-w-[140px] leading-none"
                  >
                    {formatEventDescription(currentEvent)}
                  </motion.span>
@@ -80,127 +86,102 @@ export default function ControlBar({ isRunning, virtualTime, canStepBackward, ca
          </div>
          <div className="flex items-center h-[24px] space-x-2 shrink-0">
            {currentEvent?.sourceLocation && (
-             <div className="flex items-center pl-2 border-l border-neutral-200 dark:border-neutral-800 h-full">
-               <span className="text-[10px] text-neutral-500 font-mono">Ln {currentEvent.sourceLocation.line}</span>
+             <div className="flex items-center pl-2 border-l border-[var(--border)] h-full">
+               <span className="text-xs text-[var(--text-muted)] font-mono font-medium">Ln {currentEvent.sourceLocation.line}</span>
              </div>
            )}
            {virtualTime !== undefined && (
-             <div className="flex items-center pl-2 border-l border-neutral-200 dark:border-neutral-800 h-full">
-               <span className="text-[10px] md:text-[11px] text-emerald-600 dark:text-emerald-400 font-mono font-bold">{virtualTime}ms</span>
+             <div className="flex items-center pl-2 border-l border-[var(--border)] h-full">
+               <span className="text-xs text-[var(--accent)] font-mono font-bold">{virtualTime}ms</span>
              </div>
            )}
          </div>
       </div>
       {!isRunning && hasHistory && canStepForward ? (
-        <button
-          onClick={onResume}
-          className="flex items-center space-x-1 md:space-x-1.5 px-2.5 md:px-3 py-1 bg-emerald-600 text-white font-medium text-[10px] md:text-xs rounded cursor-pointer hover:bg-emerald-500 hover:scale-[1.02] active:scale-[0.98] transition-all duration-150 whitespace-nowrap shadow-sm"
-        >
-          <Play size={12} className="md:w-3.5 md:h-3.5" fill="currentColor" />
+        <button onClick={onResume} className={primaryBtnClass}>
+          <Play size={14} fill="currentColor" />
           <span>Resume</span>
         </button>
       ) : isRunning ? (
-        <button
-          onClick={onPause}
-          className="flex items-center space-x-1 md:space-x-1.5 px-2.5 md:px-3 py-1 bg-amber-500 text-white font-medium text-[10px] md:text-xs rounded cursor-pointer hover:bg-amber-400 hover:scale-[1.02] active:scale-[0.98] transition-all duration-150 whitespace-nowrap shadow-sm"
-        >
-          <Pause size={12} className="md:w-3.5 md:h-3.5" fill="currentColor" />
+        <button onClick={onPause} className={primaryBtnClass}>
+          <Pause size={14} fill="currentColor" />
           <span>Pause</span>
         </button>
       ) : (
-        <button
-          onClick={onRun}
-          disabled={isRunning}
-          className="flex items-center space-x-1 md:space-x-1.5 px-2.5 md:px-3 py-1 bg-emerald-600 text-white font-medium text-[10px] md:text-xs rounded cursor-pointer hover:bg-emerald-500 hover:scale-[1.02] active:scale-[0.98] transition-all duration-150 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 whitespace-nowrap shadow-sm"
-        >
-          <Play size={12} className="md:w-3.5 md:h-3.5" fill="currentColor" />
+        <button onClick={onRun} disabled={isRunning || !hasCode} className={primaryBtnClass}>
+          <Play size={14} fill="currentColor" />
           <span>Run</span>
         </button>
       )}
 
       {onDebug && (
-        <button
-          onClick={onDebug}
-          disabled={isRunning}
-          className="flex items-center space-x-1 md:space-x-1.5 px-2.5 md:px-3 py-1 bg-white dark:bg-white text-neutral-900 dark:text-black border border-neutral-200 dark:border-transparent font-medium text-[10px] md:text-xs rounded cursor-pointer hover:bg-neutral-100 dark:hover:bg-neutral-200 hover:scale-[1.02] active:scale-[0.98] transition-all duration-150 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 whitespace-nowrap shadow-sm"
-        >
-          <Activity size={12} className="md:w-3.5 md:h-3.5" />
+        <button onClick={onDebug} disabled={isRunning || !hasCode} className={secondaryBtnClass}>
+          <Activity size={14} />
           <span>Debug</span>
         </button>
       )}
 
       {/* DESKTOP EXTRA BUTTONS */}
-      <div className="hidden sm:flex items-center space-x-1.5 md:space-x-3">
+      <div className="hidden sm:flex items-center space-x-2">
         {onPrevStep && (
-          <button
-            onClick={onPrevStep}
-            disabled={!canStepBackward}
-            className="flex items-center space-x-1 md:space-x-1.5 px-2.5 md:px-3 py-1 bg-white dark:bg-[#111111] border border-neutral-200 dark:border-[#222222] text-neutral-700 dark:text-white font-medium text-[10px] md:text-xs rounded cursor-pointer active:scale-[0.98] transition-all duration-150 disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap shadow-sm"
-          >
-            <StepBack size={12} className="md:w-3.5 md:h-3.5" />
+          <button onClick={onPrevStep} disabled={!canStepBackward} className={secondaryBtnClass}>
+            <StepBack size={14} />
             <span className="hidden sm:inline">Prev</span>
           </button>
         )}
 
         {onStep && (
-          <button
-            onClick={onStep}
-            disabled={canStepForward === false}
-            className="flex items-center space-x-1 md:space-x-1.5 px-2.5 md:px-3 py-1 bg-white dark:bg-[#111111] border border-neutral-200 dark:border-[#222222] text-neutral-700 dark:text-white font-medium text-[10px] md:text-xs rounded cursor-pointer active:scale-[0.98] transition-all duration-150 disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap shadow-sm"
-          >
-            <StepForward size={12} className="md:w-3.5 md:h-3.5" />
+          <button onClick={onStep} disabled={canStepForward === false} className={secondaryBtnClass}>
+            <StepForward size={14} />
             <span className="hidden sm:inline">Step</span>
           </button>
         )}
 
-        <button
-          onClick={onReset}
-          className="flex items-center space-x-1 md:space-x-1.5 px-2.5 md:px-3 py-1 bg-transparent text-neutral-500 dark:text-[#888888] font-medium text-[10px] md:text-xs rounded cursor-pointer active:scale-[0.98] transition-all duration-150 whitespace-nowrap"
-        >
-          <RotateCcw size={12} className="md:w-3.5 md:h-3.5" />
+        <button onClick={onReset} className={secondaryBtnClass}>
+          <RotateCcw size={14} />
           <span className="hidden sm:inline">Reset</span>
         </button>
       </div>
 
       {/* MOBILE DROPDOWN (Hover Trigger) */}
-      <div className="sm:hidden relative group">
-        <button className="flex items-center justify-center p-1.5 text-neutral-500 transition-colors">
-          <MoreVertical size={16} />
+      <div className="sm:hidden relative group ml-auto">
+        <button className="flex items-center justify-center p-1.5 text-[var(--text-muted)]">
+          <MoreVertical size={18} />
         </button>
         
-        <div className="absolute right-0 top-full mt-1 w-[220px] bg-white dark:bg-[#111] border border-neutral-200 dark:border-[#333] rounded-md shadow-xl z-50 flex flex-col p-1.5 gap-1.5 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200">
+        <div className="absolute right-0 top-full mt-1 w-[220px] bg-[var(--surface)] border border-[var(--border)] rounded-lg z-50 flex flex-col p-2 gap-1.5 opacity-0 invisible group-hover:opacity-100 group-hover:visible">
            
            {/* MOBILE CURRENT EXECUTION INDICATOR */}
-           <div className="flex items-center justify-between px-2 py-1.5 bg-neutral-50 dark:bg-black/40 border border-neutral-200/50 dark:border-neutral-800/50 rounded text-xs mb-1">
+           <div className="flex items-center justify-between px-2 py-1.5 bg-[var(--surface-2)] border border-[var(--border)] rounded text-xs mb-1">
              <div className="flex items-center space-x-1.5 pr-2 min-w-0">
-               <span className={`w-1.5 h-1.5 shrink-0 rounded-full ${isRunning ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'}`} />
-               <span className="font-semibold text-neutral-700 dark:text-neutral-300 truncate max-w-[100px] leading-none">
+               <span className={`w-2 h-2 shrink-0 rounded-full ${isRunning ? 'bg-[var(--accent)]' : 'bg-[var(--text-muted)]'}`} />
+               <span className="font-bold text-[var(--text)] truncate max-w-[100px] leading-none">
                  {formatEventDescription(currentEvent)}
                </span>
              </div>
              <div className="flex items-center space-x-2 shrink-0">
                {currentEvent?.sourceLocation && (
-                 <span className="text-[10px] text-neutral-500 font-mono">L{currentEvent.sourceLocation.line}</span>
+                 <span className="text-xs text-[var(--text-muted)] font-mono">L{currentEvent.sourceLocation.line}</span>
                )}
                {virtualTime !== undefined && (
-                 <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-mono font-bold">{virtualTime}ms</span>
+                 <span className="text-xs text-[var(--accent)] font-mono font-bold">{virtualTime}ms</span>
                )}
              </div>
            </div>
 
            {/* Mobile extra buttons */}
            {onPrevStep && (
-             <button onClick={onPrevStep} disabled={!canStepBackward} className="flex items-center space-x-2 px-2 py-1.5 rounded text-xs font-medium text-neutral-700 dark:text-neutral-300 disabled:opacity-50 w-full text-left">
+             <button onClick={onPrevStep} disabled={!canStepBackward} className="flex items-center space-x-2 px-2 py-1.5 rounded text-sm font-semibold text-[var(--text)] hover:bg-[var(--surface-2)] disabled:opacity-40 disabled:pointer-events-none w-full text-left cursor-pointer">
                <StepBack size={14} /> <span>Prev Step</span>
              </button>
            )}
            {onStep && (
-             <button onClick={onStep} disabled={canStepForward === false} className="flex items-center space-x-2 px-2 py-1.5 rounded text-xs font-medium text-neutral-700 dark:text-neutral-300 disabled:opacity-50 w-full text-left">
+             <button onClick={onStep} disabled={canStepForward === false} className="flex items-center space-x-2 px-2 py-1.5 rounded text-sm font-semibold text-[var(--text)] hover:bg-[var(--surface-2)] disabled:opacity-40 disabled:pointer-events-none w-full text-left cursor-pointer">
                <StepForward size={14} /> <span>Next Step</span>
              </button>
            )}
-           <div className="h-px w-full bg-neutral-200 dark:bg-neutral-800 my-0.5" />
-           <button onClick={onReset} className="flex items-center space-x-2 px-2 py-1.5 rounded text-xs font-medium text-red-600 dark:text-red-400 w-full text-left">
+           <div className="h-px w-full bg-[var(--border)] my-0.5" />
+           <button onClick={onReset} className="flex items-center space-x-2 px-2 py-1.5 rounded text-sm font-semibold text-[var(--text)] hover:bg-[var(--surface-2)] w-full text-left cursor-pointer">
              <RotateCcw size={14} /> <span>Reset Engine</span>
            </button>
         </div>

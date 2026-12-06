@@ -12,18 +12,18 @@ interface CallStackVisualizerProps {
 
 export default function CallStackVisualizer({ callStack, executionContexts = [], environments = [] }: CallStackVisualizerProps) {
   return (
-    <div className="flex-1 bg-white dark:bg-[#000000] border border-neutral-200 dark:border-[#222222] rounded-xl overflow-hidden shadow-sm flex flex-col min-h-0">
-      <div className="bg-neutral-100 dark:bg-[#111111] px-4 py-2 border-b border-neutral-200 dark:border-[#222222] shrink-0">
-        <h3 className="text-xs font-semibold capitalize tracking-widest text-neutral-600 dark:text-neutral-400">Execution Context Stack</h3>
+    <div className="flex-1 bg-[var(--surface)] rounded-xl overflow-hidden flex flex-col min-h-0">
+      <div className="bg-[var(--surface)] px-4 py-[14px] shrink-0">
+        <h3 className="text-[15px] font-bold tracking-normal text-[var(--text)]">Execution Context Stack</h3>
       </div>
-      <div className="flex-1 p-4 overflow-y-auto min-h-0 flex flex-col-reverse justify-start gap-4 custom-scrollbar">
+      <div className="flex-1 px-4 pb-3 overflow-y-auto min-h-0 flex flex-col-reverse justify-start gap-2">
         <AnimatePresence mode="popLayout">
           {callStack.length === 0 && (
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="text-xs text-neutral-500 italic text-center py-6"
+              className="text-sm font-medium text-[var(--text-muted)] text-center py-6"
             >
               Call stack is empty
             </motion.div>
@@ -52,52 +52,46 @@ export default function CallStackVisualizer({ callStack, executionContexts = [],
                 animate={{ opacity: isActive ? 1 : 0.7, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: 20, scale: 0.9 }}
                 transition={{ type: 'spring', stiffness: 400, damping: 25 }}
-                className={`relative flex flex-col p-1.5 rounded-md border transition-all w-full shadow-sm overflow-hidden ${
-                  isActive 
-                    ? 'bg-emerald-50 dark:bg-emerald-900/10 border-emerald-400 ring-1 ring-emerald-500/30' 
-                    : 'bg-white dark:bg-[#111111] border-neutral-200 dark:border-neutral-800'
+                className={`relative flex flex-col p-2 rounded-lg w-full shrink-0 bg-[var(--surface-2)] ${
+                  isActive ? 'border-2 border-[var(--accent)]' : ''
                 }`}
               >
 
-                {isActive && (
-                  <div className="absolute left-0 top-0 bottom-0 w-[3px] bg-emerald-500" />
-                )}
-
                 {/* Header */}
-                <div className="flex justify-between items-center pl-1.5 z-10">
-                  <span className={`text-[12px] font-bold ${isActive ? 'text-emerald-700 dark:text-emerald-400' : 'text-neutral-700 dark:text-neutral-300'}`}>
+                <div className="flex justify-between items-center z-10">
+                  <span className="text-xs font-bold text-[var(--text)]">
                     {contextName}
                   </span>
                   {isActive && (
-                    <span className="text-[9px] bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-400 px-1.5 py-0 rounded uppercase tracking-wider font-bold">Active</span>
+                    <span className="text-[10px] bg-[var(--accent)] text-[var(--on-accent)] px-1.5 py-0.5 rounded-full uppercase font-bold leading-none">Active</span>
                   )}
                 </div>
-                <div className="flex justify-between items-center pl-1.5 z-10">
-                  <span className="text-[9px] text-neutral-500 font-mono">
+                <div className="flex justify-between items-center z-10">
+                  <span className="text-[11px] text-[var(--text-muted)] font-mono font-medium">
                     Ln {frame.line}
                   </span>
                 </div>
 
                 {/* Divider */}
-                <div className={`h-px w-full my-1 ${isActive ? 'bg-emerald-200 dark:bg-emerald-800/50' : 'bg-neutral-200 dark:bg-neutral-800'}`} />
+                <div className="h-px w-full my-1 bg-[var(--border)]" />
 
                 {/* Variables */}
-                <div className="flex flex-col px-1.5 relative z-10">
+                <div className="flex flex-col relative z-10 gap-0.5">
                   {frame.thisBinding && (
-                    <div className="flex justify-between items-center text-[10px] font-mono leading-tight mb-0.5">
-                      <span className="text-blue-500 dark:text-blue-400 font-semibold">this</span>
-                      <span className="text-neutral-500 italic text-[9px]">[Object]</span>
+                    <div className="flex justify-between items-center text-xs font-mono leading-tight">
+                      <span className="text-[var(--text)] font-semibold">this</span>
+                      <span className="text-[var(--text-muted)] font-medium">[Object]</span>
                     </div>
                   )}
                   
                   {Object.keys(frame.scope).length === 0 && !frame.thisBinding ? (
-                    <div className="text-[10px] text-neutral-500 italic leading-none">
+                    <div className="text-xs text-[var(--text-muted)] font-medium leading-none">
                       No local variables
                     </div>
                   ) : (
                     Object.entries(frame.scope).map(([key, value]) => {
                       let displayValue = 'undefined';
-                      let valColor = 'text-neutral-500';
+                      let valColor = 'text-[var(--text-muted)]';
                       
                       try {
                         if (typeof value === 'function') {
@@ -113,11 +107,11 @@ export default function CallStackVisualizer({ callStack, executionContexts = [],
                         }
                         else if (typeof value === 'string') {
                            displayValue = `"${value}"`;
-                           valColor = 'text-emerald-500 dark:text-emerald-400/80';
+                           valColor = 'text-[var(--text)]';
                         }
                         else if (typeof value === 'number') {
                            displayValue = String(value);
-                           valColor = 'text-orange-500 dark:text-orange-400/80';
+                           valColor = 'text-[var(--text)]';
                         }
                         else {
                            displayValue = String(value);
@@ -127,9 +121,9 @@ export default function CallStackVisualizer({ callStack, executionContexts = [],
                       }
                       
                       return (
-                        <div key={key} className="flex justify-between items-center text-[11px] font-mono leading-tight mb-0.5">
-                          <span className="text-blue-600 dark:text-blue-400 font-medium">{key}</span>
-                          <span className={`truncate ml-2 ${valColor} ${displayValue.startsWith('[') ? 'text-[9px] italic' : ''}`} title={displayValue}>
+                        <div key={key} className="flex justify-between items-center text-xs font-mono leading-tight">
+                          <span className="text-[var(--text)] font-semibold">{key}</span>
+                          <span className={`truncate ml-2 font-medium ${valColor}`} title={displayValue}>
                             {displayValue}
                           </span>
                         </div>
@@ -141,13 +135,13 @@ export default function CallStackVisualizer({ callStack, executionContexts = [],
                 {/* Outer Environment Link */}
                 {outerName && (
                   <>
-                    <div className={`h-px w-full my-1 ${isActive ? 'bg-emerald-200 dark:bg-emerald-800/50' : 'bg-neutral-200 dark:bg-neutral-800'}`} />
-                    <div className="flex justify-between items-center px-2 pb-1 pt-0.5 z-10 bg-white/40 dark:bg-black/20 rounded-b-md mx-0.5">
-                      <span className="text-[9px] text-neutral-500 dark:text-neutral-500 uppercase tracking-wider font-semibold flex items-center gap-1">
+                    <div className="h-px w-full my-2 bg-[var(--border)]" />
+                    <div className="flex justify-between items-center pb-0.5 z-10">
+                      <span className="text-xs text-[var(--text-muted)] uppercase font-semibold flex items-center gap-1">
                         <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
                         Outer Env
                       </span>
-                      <span className="text-[9px] font-mono text-blue-600 dark:text-blue-400 font-semibold">{outerName}</span>
+                      <span className="text-xs font-mono text-[var(--text)] font-semibold">{outerName}</span>
                     </div>
                   </>
                 )}

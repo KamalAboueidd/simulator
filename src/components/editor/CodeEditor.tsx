@@ -38,27 +38,45 @@ export default function CodeEditor({ value, onChange, highlightLoc }: CodeEditor
     if (monaco) {
       monaco.editor.defineTheme('geist-dark', {
         base: 'vs-dark',
-        inherit: true,
-        rules: [],
+        inherit: false,
+        rules: [
+          { token: '', foreground: 'FFFFFF' },
+          { token: 'keyword', foreground: 'FFFFFF', fontStyle: 'bold' },
+          { token: 'string', foreground: 'F7DF1E' },
+          { token: 'number', foreground: 'F7DF1E' },
+          { token: 'comment', foreground: 'A3A3A3' },
+          { token: 'delimiter', foreground: 'A3A3A3' },
+        ],
         colors: {
-          'editor.background': '#000000',
-          'editor.lineHighlightBackground': '#111111',
-          'editorLineNumber.foreground': '#333333',
-          'editorIndentGuide.background': '#222222',
+          'editor.background': '#0a0a0a',
+          'editor.foreground': '#FFFFFF',
+          'editor.lineHighlightBackground': '#141414',
+          'editorLineNumber.foreground': '#A3A3A3',
+          'editorLineNumber.activeForeground': '#F7DF1E',
+          'editorIndentGuide.background': '#262626',
         },
       });
       monaco.editor.defineTheme('geist-light', {
         base: 'vs',
-        inherit: true,
-        rules: [],
+        inherit: false,
+        rules: [
+          { token: '', foreground: '000000' },
+          { token: 'keyword', foreground: '000000', fontStyle: 'bold' },
+          { token: 'string', foreground: '525252' },
+          { token: 'number', foreground: '525252' },
+          { token: 'comment', foreground: '525252' },
+          { token: 'delimiter', foreground: '525252' },
+        ],
         colors: {
-          'editor.background': '#ffffff',
-          'editor.lineHighlightBackground': '#f5f5f5',
-          'editorLineNumber.foreground': '#cccccc',
-          'editorIndentGuide.background': '#e5e5e5',
+          'editor.background': '#FAFAFA',
+          'editor.foreground': '#000000',
+          'editor.lineHighlightBackground': '#F0F0F0',
+          'editorLineNumber.foreground': '#525252',
+          'editorLineNumber.activeForeground': '#000000',
+          'editorIndentGuide.background': '#E5E5E5',
         },
       });
-      monaco.editor.setTheme(theme === 'light' ? 'geist-light' : 'geist-dark');
+      monaco.editor.setTheme('geist-dark');
     }
   }, [monaco, theme]);
 
@@ -72,7 +90,7 @@ export default function CodeEditor({ value, onChange, highlightLoc }: CodeEditor
           range: new monaco.Range(highlightLoc.line, 1, highlightLoc.line, 1),
           options: {
             isWholeLine: true,
-            className: 'bg-emerald-500/10 border-l-2 border-emerald-500',
+            className: 'bg-[var(--surface-2)] border-l-[3px] border-[var(--accent)]',
           },
         };
         
@@ -80,7 +98,7 @@ export default function CodeEditor({ value, onChange, highlightLoc }: CodeEditor
         const blockDeco = (highlightLoc.endLine && highlightLoc.endColumn) ? {
           range: new monaco.Range(highlightLoc.line, highlightLoc.column + 1, highlightLoc.endLine, highlightLoc.endColumn + 1),
           options: {
-            className: 'bg-emerald-500/30 rounded-sm',
+            className: 'bg-[var(--accent)]/20 rounded-sm',
           },
         } : null;
 
@@ -108,9 +126,10 @@ export default function CodeEditor({ value, onChange, highlightLoc }: CodeEditor
         }}
         options={{
           fontFamily: 'var(--font-geist-mono), monospace',
-          fontSize: 12,
+          fontSize: 15,
+          fontWeight: '500',
           minimap: { enabled: false },
-          lineHeight: 20,
+          lineHeight: 26,
           padding: { top: 16, bottom: 16 },
           scrollBeyondLastLine: false,
           smoothScrolling: true,
