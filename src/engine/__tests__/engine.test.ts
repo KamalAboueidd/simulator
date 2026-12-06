@@ -39,8 +39,9 @@ function executeCode(code: string) {
       const task = engine.getNextTask();
       if (!task) break;
       const isMicrotask = 'isMicrotask' in task ? Boolean(task.isMicrotask) : !('delay' in task);
-      if (typeof task.callback === 'function') {
-        const res = task.callback(...(task.args || []));
+      const cb = 'callback' in task ? task.callback : undefined;
+      if (typeof cb === 'function') {
+        const res = cb(...(task.args || []));
         if (res && typeof res.next === 'function') {
           drain(res);
         }
