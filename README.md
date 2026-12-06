@@ -25,6 +25,12 @@ Many developers use JavaScript every day, but it is hard to see what happens **i
 
 ---
 
+## Live Demo
+
+Open https://simulator-js.vercel.app/ in your browser.
+
+---
+
 ## Getting Started
 
 Run the development server locally:
@@ -33,8 +39,6 @@ Run the development server locally:
 npm install
 npm run dev
 ```
-
-Open `http://localhost:3000` in your browser.
 
 ---
 
