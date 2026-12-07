@@ -17,10 +17,8 @@ An interactive JavaScript Event Loop simulator that visualizes the **Call Stack*
 
 ## Quick Preview
 
-> Drop your recorded demo video at `./assets/demo.mp4` and GitHub will render it directly here.
-
 <div align="center">
-  <video src="./assets/demo.mp4" controls width="100%"></video>
+  <video src="./src/assets/Macbook-Air-localhost-vnz6wbz-31wagp.webm" controls width="100%"></video>
 </div>
 
 ---
