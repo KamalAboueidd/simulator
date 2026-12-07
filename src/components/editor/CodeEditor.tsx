@@ -126,6 +126,7 @@ export default function CodeEditor({ value, onChange, highlightLoc }: CodeEditor
         value={value}
         onChange={onChange}
         theme="vs-dark"
+        loading={<div className="h-full w-full bg-[var(--surface)]" />}
         onMount={(editor) => {
           editorRef.current = editor;
         }}
