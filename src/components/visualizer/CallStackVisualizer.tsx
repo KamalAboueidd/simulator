@@ -12,8 +12,8 @@ interface CallStackVisualizerProps {
 
 export default function CallStackVisualizer({ callStack, executionContexts = [], environments = [] }: CallStackVisualizerProps) {
   return (
-    <div className="flex-1 bg-[var(--surface)] rounded-xl overflow-hidden flex flex-col min-h-0">
-      <div className="bg-[var(--surface)] px-4 py-[14px] shrink-0">
+    <div className="flex-1 bg-[var(--surface)] border border-[var(--border)] rounded-xl overflow-hidden flex flex-col min-h-0">
+      <div className="bg-[var(--surface)] px-4 py-[14px] border-b border-[var(--border)] shrink-0">
         <h3 className="text-[15px] font-bold tracking-normal text-[var(--text)]">Execution Context Stack</h3>
       </div>
       <div className="flex-1 px-4 pb-3 overflow-y-auto min-h-0 flex flex-col-reverse justify-start gap-2">

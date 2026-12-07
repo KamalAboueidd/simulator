@@ -39,8 +39,8 @@ export default function ConsoleOutput({ logs, error, onClear }: ConsoleOutputPro
   };
 
   return (
-    <div className="flex-1 bg-[var(--surface)] rounded-xl overflow-hidden flex flex-col min-h-0 font-mono">
-      <div className="bg-[var(--surface)] px-4 py-[14px] shrink-0 flex justify-between items-center">
+    <div className="flex-1 bg-[var(--surface)] border border-[var(--border)] rounded-xl overflow-hidden flex flex-col min-h-0 font-mono">
+      <div className="bg-[var(--surface)] px-4 py-[14px] border-b border-[var(--border)] shrink-0 flex justify-between items-center">
         <h3 className="text-[15px] font-bold tracking-normal text-[var(--text)] font-sans">Console Output</h3>
         <button 
           onClick={handleClear}

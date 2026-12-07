@@ -90,7 +90,7 @@ export default function CodeEditor({ value, onChange, highlightLoc }: CodeEditor
           range: new monaco.Range(highlightLoc.line, 1, highlightLoc.line, 1),
           options: {
             isWholeLine: true,
-            className: 'bg-[var(--surface-2)] border-l-[3px] border-[var(--accent)]',
+            className: 'monaco-active-line-highlight',
           },
         };
         
@@ -98,7 +98,7 @@ export default function CodeEditor({ value, onChange, highlightLoc }: CodeEditor
         const blockDeco = (highlightLoc.endLine && highlightLoc.endColumn) ? {
           range: new monaco.Range(highlightLoc.line, highlightLoc.column + 1, highlightLoc.endLine, highlightLoc.endColumn + 1),
           options: {
-            className: 'bg-[var(--accent)]/20 rounded-sm',
+            className: 'monaco-active-block-highlight',
           },
         } : null;
 
@@ -114,7 +114,12 @@ export default function CodeEditor({ value, onChange, highlightLoc }: CodeEditor
   }, [highlightLoc, monaco]);
 
   return (
-    <div className="h-full w-full rounded-md overflow-hidden bg-transparent">
+    <div className="relative h-full w-full rounded-md overflow-hidden bg-transparent">
+      {!value && (
+        <div className="pointer-events-none absolute top-4 left-[62px] z-10 font-mono text-[15px] font-medium text-[var(--text-muted)] opacity-60 select-none">
+          // Write your JavaScript code here...
+        </div>
+      )}
       <Editor
         height="100%"
         defaultLanguage="javascript"
@@ -135,6 +140,7 @@ export default function CodeEditor({ value, onChange, highlightLoc }: CodeEditor
           smoothScrolling: true,
           cursorBlinking: 'smooth',
           renderLineHighlight: 'all',
+          guides: { indentation: true },
         }}
       />
     </div>

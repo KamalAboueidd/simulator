@@ -75,32 +75,6 @@ export default function Navbar() {
           </div>
         </div>
       </header>
-
-      {/* Mobile Bottom Navigation Bar (Hidden on landing page) */}
-      {pathname !== '/' && (
-        <nav className="md:hidden fixed bottom-0 left-0 w-full z-50 border-t border-[var(--border)] bg-[var(--bg)] pb-safe">
-          <div className="flex items-center justify-around h-16 px-1">
-            {navLinks.map((link) => {
-              const isActive = pathname.startsWith(link.path);
-              const Icon = link.icon;
-              return (
-                <Link
-                  key={link.path}
-                  href={link.path}
-                  className={`flex flex-col items-center justify-center w-full h-full gap-1 ${
-                    isActive
-                      ? 'text-[var(--text)]'
-                      : 'text-[var(--text-muted)] hover:text-[var(--text)]'
-                  }`}
-                >
-                  <Icon className="w-5 h-5" />
-                  <span className="text-[10px] font-semibold tracking-wide uppercase">{link.name}</span>
-                </Link>
-              );
-            })}
-          </div>
-        </nav>
-      )}
     </>
   );
 }

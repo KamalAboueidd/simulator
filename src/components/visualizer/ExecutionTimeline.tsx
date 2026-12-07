@@ -73,8 +73,8 @@ export default function ExecutionTimeline({ history, activeIndex, historyLength,
   }, [activeIndex]);
 
   return (
-    <div className="h-[160px] md:h-[180px] shrink-0 bg-[var(--surface)] rounded-xl overflow-hidden flex flex-col relative">
-      <div className="bg-[var(--surface)] px-4 py-[14px] flex justify-between items-center shrink-0">
+    <div className="h-[140px] md:h-[145px] shrink-0 bg-[var(--surface)] border border-[var(--border)] rounded-xl overflow-hidden flex flex-col relative">
+      <div className="bg-[var(--surface)] px-4 py-2.5 border-b border-[var(--border)] flex justify-between items-center shrink-0">
         <h3 className="text-[15px] font-bold tracking-normal text-[var(--text)]">Execution Timeline</h3>
         <div className="flex items-center gap-3">
           <span className="text-xs text-[var(--text-muted)] font-mono font-semibold">STEP {activeIndex + 1} / {historyLength}</span>
@@ -88,7 +88,7 @@ export default function ExecutionTimeline({ history, activeIndex, historyLength,
           </button>
         </div>
       </div>
-      <div className="flex-1 overflow-x-auto overflow-y-hidden p-4">
+      <div className="flex-1 overflow-x-auto overflow-y-hidden p-2.5">
           {historyLength === 0 ? (
             <div className="text-sm font-medium text-[var(--text-muted)] h-full flex items-center justify-center">No execution history yet. Run the code.</div>
           ) : (

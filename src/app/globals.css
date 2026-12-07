@@ -65,3 +65,13 @@ body {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+.monaco-active-line-highlight {
+  background-color: rgba(247, 223, 30, 0.12) !important;
+  border-left: 3px solid #F7DF1E !important;
+}
+
+.monaco-active-block-highlight {
+  background-color: rgba(247, 223, 30, 0.28) !important;
+  border-radius: 2px;
+}

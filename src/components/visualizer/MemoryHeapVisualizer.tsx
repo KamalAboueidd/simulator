@@ -13,8 +13,8 @@ export default function MemoryHeapVisualizer({ memoryHeap, environments = [] }: 
   const [hoveredAddress, setHoveredAddress] = useState<string | null>(null);
 
   return (
-    <div className="flex-1 min-h-[200px] bg-[var(--surface)] rounded-xl overflow-hidden flex flex-col">
-      <div className="bg-[var(--surface)] px-4 py-[14px] shrink-0">
+    <div className="flex-1 min-h-[200px] bg-[var(--surface)] border border-[var(--border)] rounded-xl overflow-hidden flex flex-col">
+      <div className="bg-[var(--surface)] px-4 py-[14px] border-b border-[var(--border)] shrink-0">
         <h3 className="text-[15px] font-bold tracking-normal text-[var(--text)]">Memory Heap & Environments</h3>
       </div>
       <div className="flex-1 p-4 overflow-y-auto min-h-0">

@@ -94,8 +94,8 @@ export default function DashboardPage() {
         <div className="flex flex-col md:flex-row gap-4 shrink-0 md:h-[45vh]">
           
           {/* Left: Editor */}
-          <div className="h-[350px] md:h-auto flex-none md:flex-[3] bg-[var(--surface)] rounded-xl overflow-hidden flex flex-col relative min-w-0">
-             <div className="bg-[var(--surface)] px-4 py-[14px] flex justify-end items-center shrink-0 min-w-0 overflow-visible relative z-20 gap-2 w-full">
+          <div className="h-[350px] md:h-auto flex-none md:flex-[3] bg-[var(--surface)] border border-[var(--border)] rounded-xl overflow-hidden flex flex-col relative min-w-0">
+             <div className="bg-[var(--surface)] px-4 py-[14px] border-b border-[var(--border)] flex justify-end items-center shrink-0 min-w-0 overflow-visible relative z-20 gap-2 w-full">
                <div className="flex-1 min-w-0 flex justify-end">
                  <ControlBar 
                    isRunning={isRunning} 
@@ -137,8 +137,8 @@ export default function DashboardPage() {
            {/* Left Column: Web APIs & Timeline */}
            <div className="flex-none md:flex-1 flex flex-col gap-4 min-w-[200px] md:overflow-hidden order-3 md:order-1">
              {/* Web APIs */}
-             <div className="h-[200px] md:h-auto flex-none md:flex-1 bg-[var(--surface)] rounded-xl overflow-hidden flex flex-col min-h-0">
-               <div className="bg-[var(--surface)] px-4 py-[14px] shrink-0 flex justify-between items-center">
+             <div className="h-[200px] md:h-auto md:min-h-[140px] flex-none md:flex-1 bg-[var(--surface)] border border-[var(--border)] rounded-xl overflow-hidden flex flex-col min-h-0">
+               <div className="bg-[var(--surface)] px-4 py-[14px] border-b border-[var(--border)] shrink-0 flex justify-between items-center">
                  <h3 className="text-[15px] font-bold tracking-normal text-[var(--text)]">Web APIs</h3>
                  <span className="text-[12px] bg-[var(--surface-2)] text-[var(--text-muted)] px-2.5 py-0.5 rounded-full font-semibold">Timers, Fetch</span>
                </div>
@@ -169,8 +169,8 @@ export default function DashboardPage() {
            {/* Right Column: Queues & Memory Heap */}
            <div className="flex-none md:flex-[2] flex flex-col gap-4 min-w-[200px] md:overflow-y-auto pr-0 md:pr-2 pb-2 h-auto md:h-full order-2 md:order-3">
              {/* Queues */}
-             <div className="shrink-0 h-[240px] md:h-[220px] bg-[var(--surface)] rounded-xl overflow-hidden flex flex-col">
-               <div className="bg-[var(--surface)] px-4 py-[14px] shrink-0">
+             <div className="shrink-0 h-[240px] md:h-[220px] bg-[var(--surface)] border border-[var(--border)] rounded-xl overflow-hidden flex flex-col">
+               <div className="bg-[var(--surface)] px-4 py-[14px] border-b border-[var(--border)] shrink-0">
                  <h3 className="text-[15px] font-bold tracking-normal text-[var(--text)]">Task Queues</h3>
                </div>
                <div className="flex-1 px-4 pb-4 overflow-hidden min-h-0">
