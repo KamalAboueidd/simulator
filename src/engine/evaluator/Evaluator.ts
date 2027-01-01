@@ -70,9 +70,13 @@ export class Evaluator {
 
       case 'Identifier': {
         const name = (node as t.Identifier).name;
-        // special case for undefined
         if (name === 'undefined') return undefined;
-        // lookup variable
+        if (name === 'NaN') return NaN;
+        if (name === 'Infinity') return Infinity;
+        if (name === 'Promise' || name === 'Math' || name === 'JSON' || name === 'Array' || name === 'Object' || name === 'String' || name === 'Number' || name === 'Boolean') {
+          return (globalThis as any)[name];
+        }
+        // lookup variable (throws ReferenceError if not declared)
         return this.engine.lookupVariable(envId, name);
       }
 

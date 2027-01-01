@@ -84,10 +84,14 @@ describe('JS-Mastery RuntimeEngine Scenarios', () => {
     expect(runtimeError).toBeTruthy();
   });
 
-  test('evaluates undefined variable as undefined without crashing', () => {
-    const { logs, runtimeError } = executeCode(`console.log(undefinedVariable);`);
-    expect(runtimeError).toBeNull();
-    expect(logs).toEqual(['undefined']);
+  test('throws ReferenceError on undeclared identifier (e.g. cons)', () => {
+    const { runtimeError } = executeCode(`cons`);
+    expect(runtimeError).toMatch(/cons is not defined/i);
+  });
+
+  test('throws ReferenceError on undefined variable in console.log', () => {
+    const { runtimeError } = executeCode(`console.log(undefinedVariable);`);
+    expect(runtimeError).toMatch(/undefinedVariable is not defined/i);
   });
 
   test('throws SyntaxError on invalid syntax', () => {

@@ -169,11 +169,11 @@ export default function DashboardPage() {
            {/* Right Column: Queues & Memory Heap */}
            <div className="flex-none md:flex-[2] flex flex-col gap-4 min-w-[200px] md:overflow-y-auto pr-0 md:pr-2 pb-2 h-auto md:h-full order-2 md:order-3">
              {/* Queues */}
-             <div className="shrink-0 h-[240px] md:h-[220px] bg-[var(--surface)] border border-[var(--border)] rounded-xl overflow-hidden flex flex-col">
-               <div className="bg-[var(--surface)] px-4 py-[14px] border-b border-[var(--border)] shrink-0">
-                 <h3 className="text-[15px] font-bold tracking-normal text-[var(--text)]">Task Queues</h3>
+             <div className="shrink-0 h-[210px] md:h-[185px] bg-[var(--surface)] border border-[var(--border)] rounded-xl overflow-hidden flex flex-col">
+               <div className="bg-[var(--surface)] px-4 py-2 border-b border-[var(--border)] shrink-0">
+                 <h3 className="text-[14px] font-bold tracking-normal text-[var(--text)]">Task Queues</h3>
                </div>
-               <div className="flex-1 px-4 pb-4 overflow-hidden min-h-0">
+               <div className="flex-1 px-4 pt-3 pb-3 overflow-hidden min-h-0">
                  <EventLoopVisualizer macrotasks={macrotaskQueue} microtasks={microtaskQueue} />
                </div>
              </div>

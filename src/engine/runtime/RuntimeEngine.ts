@@ -137,7 +137,7 @@ export class RuntimeEngine {
         break;
       }
     }
-    return undefined; // ReferenceError in real JS
+    throw new ReferenceError(`${name} is not defined`);
   }
 
   // --- Execution Contexts & Call Stack ---

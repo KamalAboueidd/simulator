@@ -12,9 +12,9 @@ export default function EventLoopVisualizer({ macrotasks = [], microtasks = [] }
     <div className="h-full grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
       {/* Microtask Queue */}
       <div className="flex flex-col rounded-xl overflow-hidden bg-[var(--surface-2)]">
-        <div className="px-4 py-3 flex justify-between items-center shrink-0">
-          <h3 className="text-[15px] font-bold tracking-normal text-[var(--text)]">Microtask Queue</h3>
-          <span className="text-[12px] bg-[var(--surface)] text-[var(--text-muted)] px-2.5 py-0.5 rounded-full font-semibold">Promises</span>
+        <div className="px-3 py-2 flex justify-between items-center shrink-0">
+          <h3 className="text-sm font-bold tracking-normal text-[var(--text)]">Microtask Queue</h3>
+          <span className="text-[11px] bg-[var(--surface)] text-[var(--text-muted)] px-2 py-0.5 rounded-full font-semibold">Promises</span>
         </div>
         <div className="flex-1 px-4 pb-4 overflow-y-auto hide-scrollbar">
           <div className="flex flex-col gap-2">
@@ -51,9 +51,9 @@ export default function EventLoopVisualizer({ macrotasks = [], microtasks = [] }
 
       {/* Macrotask Queue */}
       <div className="flex flex-col rounded-xl overflow-hidden bg-[var(--surface-2)]">
-        <div className="px-4 py-3 flex justify-between items-center shrink-0">
-          <h3 className="text-[15px] font-bold tracking-normal text-[var(--text)]">Macrotask Queue</h3>
-          <span className="text-[12px] bg-[var(--surface)] text-[var(--text-muted)] px-2.5 py-0.5 rounded-full font-semibold">Timers, I/O</span>
+        <div className="px-3 py-2 flex justify-between items-center shrink-0">
+          <h3 className="text-sm font-bold tracking-normal text-[var(--text)]">Macrotask Queue</h3>
+          <span className="text-[11px] bg-[var(--surface)] text-[var(--text-muted)] px-2 py-0.5 rounded-full font-semibold">Timers, I/O</span>
         </div>
         <div className="flex-1 px-4 pb-4 overflow-y-auto hide-scrollbar">
           <div className="flex flex-col gap-2">
