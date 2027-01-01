@@ -18,6 +18,10 @@ self.addEventListener("message", (event) => {
         plugins: []
       });
 
+      if (ast.program.body.length === 0 || ast.program.body.every((n) => n.type === 'EmptyStatement')) {
+        throw new SyntaxError('No executable statements found.');
+      }
+
       // 2. Initialize Runtime Engine
       const engine = new RuntimeEngine((runtimeEvent, state) => {
         self.postMessage({
